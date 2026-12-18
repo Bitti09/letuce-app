@@ -158,6 +158,7 @@ pub(crate) struct CreationPromptMedia {
 pub(crate) fn creation_context_messages(
     helper: &RuntimeText,
     runtime: &RuntimeText,
+    agent_skills: &[String],
     draft: &CreationDraft,
     media: &CreationPromptMedia,
     dialogue: &[CreationDialogueTurn],
@@ -193,6 +194,7 @@ pub(crate) fn creation_context_messages(
             .chain(&rendered.in_chat)
             .filter(|entry| entry.payload.is_none())
             .map(|entry| entry.content.trim())
+            .chain(agent_skills.iter().map(|text| text.trim()))
             .chain(fallback_protocol.map(str::trim))
             .filter(|content| !content.is_empty())
             .collect::<Vec<_>>()
@@ -205,6 +207,12 @@ pub(crate) fn creation_context_messages(
                 .relative
                 .iter()
                 .filter_map(prompt_message)
+                .chain(
+                    agent_skills
+                        .iter()
+                        .filter(|text| !text.trim().is_empty())
+                        .map(|text| text_message(MessageRole::System, text.clone())),
+                )
                 .chain(
                     fallback_protocol
                         .filter(|text| !text.trim().is_empty())
@@ -866,6 +874,7 @@ mod tests {
         let messages = creation_context_messages(
             &helper,
             &runtime,
+            &[],
             &draft,
             &CreationPromptMedia::default(),
             &[
@@ -937,6 +946,7 @@ mod tests {
         let messages = creation_context_messages(
             &helper,
             &runtime,
+            &[],
             &CreationDraft::Persona {
                 name: Some("Mira".into()),
                 description: Some(description.clone()),
@@ -974,6 +984,7 @@ mod tests {
             creation_context_messages(
                 &helper,
                 &runtime,
+                &[],
                 &draft,
                 &CreationPromptMedia::default(),
                 &dialogue,
@@ -1034,6 +1045,7 @@ mod tests {
         let messages = creation_context_messages(
             &helper,
             &runtime,
+            &[],
             &CreationDraft::Persona {
                 name: None,
                 description: None,
@@ -1277,6 +1289,7 @@ mod tests {
             creation_context_messages(
                 &helper,
                 &runtime,
+                &[],
                 &draft,
                 media,
                 &[],
@@ -1319,6 +1332,7 @@ mod tests {
         let messages = creation_context_messages(
             &helper,
             &runtime,
+            &[],
             &draft,
             &CreationPromptMedia::default(),
             &[],

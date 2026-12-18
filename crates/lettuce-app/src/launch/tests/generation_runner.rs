@@ -198,6 +198,7 @@ fn input(scenario: &Scenario) -> ConversationGenerationInput {
     ConversationGenerationInput {
         strip_time_stamps: false,
         reply_images: None,
+        agent_skills: Default::default(),
         model: scenario.model.clone(),
         attributions: Default::default(),
         profile: ResolvedInferenceProfile {

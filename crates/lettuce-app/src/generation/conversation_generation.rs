@@ -377,6 +377,7 @@ pub struct ConversationGenerationInput {
     pub strip_time_stamps: bool,
     /// Set for direct chats, whose replies may carry a scene tag.
     pub reply_images: Option<crate::ReplyImageFacts>,
+    pub agent_skills: super::agent_skills::ConversationAgentSkills,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -845,6 +846,30 @@ impl<
                 error: PortError::Rejected,
                 evidence,
             });
+        }
+        if let Some(prompt) = input.agent_skills.nsfw_enhancer_prompt.as_deref()
+            && !work.handle.cancellation_token().is_cancelled()
+        {
+            let rewrite_request = InferenceRequest {
+                turn_id: work.turn_id,
+                attempt_id: work.attempt_id,
+                operation: turn.operation,
+                profile: input.profile.clone(),
+                context: input.context.clone(),
+                cancellation: Some(job_id),
+                stream_sink: None,
+                media_grants: Vec::new(),
+                tools: None,
+                prompt_cache_key: None,
+            };
+            super::agent_skills::enhance_candidate(
+                self.inference,
+                &rewrite_request,
+                &mut candidate,
+                prompt,
+                input.agent_skills.refusal_guard,
+            )
+            .await;
         }
         let stored_media = super::reply_media::attach_reply_media(
             self.reply_media,

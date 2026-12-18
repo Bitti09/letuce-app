@@ -631,13 +631,24 @@ where
                 ));
             }
         };
+        let settings = lettuce_settings::GlobalSettingsStore::load(self.repository)
+            .map_err(ConversationGenerationInputError::Settings)?
+            .settings;
         let reply_images = crate::image::reply_images::reply_image_facts(
             self.repository,
-            &lettuce_settings::GlobalSettingsStore::load(self.repository)
-                .map_err(ConversationGenerationInputError::Settings)?
-                .settings,
+            &settings,
             &aggregate.conversation,
         );
+        let agent_skills = crate::generation::agent_skills::conversation_agent_skills(
+            self.repository,
+            &settings.agent_skills,
+            settings.pure_mode,
+        )
+        .map_err(|_| ConversationGenerationInputError::Context(
+            ContextAssemblyError::RuntimeTextUnavailable {
+                reason: "agent skill prompt text could not be loaded",
+            },
+        ))?;
         let speaker = self.generation_speaker(&aggregate.conversation, &turn)?;
         self.emit_selected_speaker(work.turn_id, &aggregate.conversation, speaker.as_ref());
         let mut request = record.request;
@@ -653,6 +664,7 @@ where
             stream_sink: request.stream_sink,
             strip_time_stamps,
             reply_images,
+            agent_skills,
         }))
     }
 
@@ -2050,6 +2062,16 @@ where
             })
             .collect();
         let attributions = context.attributions.clone();
+        let agent_skills = crate::generation::agent_skills::conversation_agent_skills(
+            self.repository,
+            &global_settings.agent_skills,
+            global_settings.pure_mode,
+        )
+        .map_err(|_| ConversationGenerationInputError::Context(
+            ContextAssemblyError::RuntimeTextUnavailable {
+                reason: "agent skill prompt text could not be loaded",
+            },
+        ))?;
         Ok(ConversationGenerationInput {
             model,
             attributions,
@@ -2069,6 +2091,7 @@ where
                 &global_settings,
                 &aggregate.conversation,
             ),
+            agent_skills,
         })
     }
 

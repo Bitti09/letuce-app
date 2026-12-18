@@ -489,6 +489,10 @@
     "lorebooks": {
       "title": "設定集",
       "subtitle": "關鍵字比對與設定集撰寫器"
+    },
+    "agentSkills": {
+      "title": "Agent skills",
+      "subtitle": "Writing and reply skills"
     }
   },
   "about": {
@@ -2519,5 +2523,30 @@
     "reconfigureConfirm_other": "重新設定 {{count}} 個模型",
     "reconfigureSkip": "保留目前模型設定",
     "reconfigured_other": "{{count}} 個本機模型現在使用新的 GPU 設定。"
+  },
+  "agentSkills": {
+    "loading": "Loading agent skills",
+    "tabsLabel": "Agent skill categories",
+    "tabs": {
+      "normal": "Normal",
+      "erotic": "Erotic",
+      "spicy": "Spicy"
+    },
+    "normalGroup": "Writing skills",
+    "eroticGroup": "Adult skills",
+    "safetyGroup": "Safety",
+    "greetingWriter": "Greeting Writer",
+    "greetingWriterBody": "Use when writing or revising character greeting scenes and alternate greetings.",
+    "lorebookEntries": "Lorebook Entries",
+    "lorebookEntriesBody": "Use when adding lorebook entries or revising their keys or bodies.",
+    "cutAiSlop": "Cut AI Slop",
+    "cutAiSlopBody": "Use when the user asks to clean up, de-slop, or tighten prose in a card or lorebook.",
+    "nsfwEnhancer": "NSFW Enhancer",
+    "nsfwEnhancerBody": "Rewrites replies with intimate scenes to be explicit and specific. Runs after the reply.",
+    "nsfwEnhancerRequiresPureOff": "Turn Pure mode off in Security to use this skill.",
+    "refusalGuard": "Keep original when an Agent refuses",
+    "refusalGuardBody": "Discard a refusal rewrite and keep the original reply.",
+    "spicyComingSoonTitle": "Coming soon",
+    "spicyComingSoonBody": "Extreme prompts are not available yet."
   }
 }

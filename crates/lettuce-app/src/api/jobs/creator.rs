@@ -407,6 +407,7 @@ impl ClaimedJob for CreatorWork {
             crate::CreationContinuationCoordinator::new(context.backend().database(), &inference)
                 .with_tool_fallback(self.detail.fallback)
                 .with_prompt_documents(self.detail.helper_prompt, self.detail.runtime_prompt)
+                .with_agent_skills(self.detail.agent_skills)
                 .with_round_observer(&observer)
                 .with_session_media(&media)
                 .run(

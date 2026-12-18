@@ -1,3 +1,4 @@
+pub(crate) mod agent_skills;
 pub(crate) mod built_in_prompts;
 pub(crate) mod context_assembler;
 pub(crate) mod conversation_generation;

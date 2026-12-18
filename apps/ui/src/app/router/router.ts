@@ -301,6 +301,7 @@ const settingsSectionRoute = createRoute({
     usageAccount?: string;
     compTab?: "writer" | "emotions";
     compPicker?: "primary" | "fallback" | "prompt";
+    agentSkillsTab?: "normal" | "erotic" | "spicy";
     custTab?: "general" | "theme" | "chat";
     custChat?: "normal" | "group";
     custPanel?: "preview" | "theme";
@@ -363,6 +364,9 @@ const settingsSectionRoute = createRoute({
       : {}),
     ...(["primary", "fallback", "prompt"].includes(String(search.compPicker))
       ? { compPicker: search.compPicker as "primary" | "fallback" | "prompt" }
+      : {}),
+    ...(["normal", "erotic", "spicy"].includes(String(search.agentSkillsTab))
+      ? { agentSkillsTab: search.agentSkillsTab as "normal" | "erotic" | "spicy" }
       : {}),
     ...(["general", "theme", "chat"].includes(String(search.custTab))
       ? { custTab: search.custTab as "general" | "theme" | "chat" }

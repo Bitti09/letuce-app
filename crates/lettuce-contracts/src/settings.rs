@@ -36,6 +36,7 @@ pub struct SettingsGlobalSettings {
     pub embedding: SettingsEmbeddingSettings,
     pub image_generation: SettingsImageGenerationSettings,
     pub creation_helper: SettingsCreationHelperSettings,
+    pub agent_skills: SettingsAgentSkillsSettings,
     pub lorebook_entry_generator: SettingsLorebookEntryGeneratorSettings,
     pub companion_soul_writer: SettingsCompanionSoulWriterSettings,
     #[cfg_attr(feature = "specta", specta(type = std::collections::HashMap<String, specta_typescript::Unknown>))]
@@ -118,6 +119,17 @@ pub struct SettingsCreationHelperSettings {
     pub streaming: bool,
     pub enabled_tools: Option<Vec<String>>,
     pub tool_fallback: SettingsCreationHelperToolFallback,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct SettingsAgentSkillsSettings {
+    pub greeting_writer: bool,
+    pub lorebook_entries: bool,
+    pub cut_ai_slop: bool,
+    pub nsfw_enhancer: bool,
+    pub refusal_guard: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -682,6 +694,9 @@ pub enum SettingsPatch {
     },
     CreationHelper {
         value: SettingsCreationHelperSettings,
+    },
+    AgentSkills {
+        value: SettingsAgentSkillsSettings,
     },
     LorebookGenerator {
         value: SettingsLorebookGeneratorSettings,

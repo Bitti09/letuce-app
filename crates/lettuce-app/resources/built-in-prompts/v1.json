@@ -1783,7 +1783,9 @@
     },
     {
       "key": "prompt_app_group_chat_roleplay",
-      "aliases": ["prompt_app_group_chat"],
+      "aliases": [
+        "prompt_app_group_chat"
+      ],
       "name": "Group Chat (Roleplay)",
       "purpose": "groupChatRoleplay",
       "condense": false,
@@ -9508,6 +9510,73 @@
           "name": "Gemini TTS directed text",
           "role": "system",
           "content": "{{speech_instructions}}: {{speech_text}}",
+          "enabled": true,
+          "injectionPosition": "relative",
+          "injectionDepth": 0,
+          "conditionalMinMessages": null,
+          "intervalTurns": null,
+          "systemPrompt": false,
+          "conditions": null,
+          "promptEntryPayload": null
+        }
+      ]
+    },
+    {
+      "key": "prompt_app_agent_skills",
+      "aliases": [],
+      "name": "Agent Skills",
+      "purpose": "runtimeText",
+      "condense": false,
+      "required": true,
+      "protected": true,
+      "entries": [
+        {
+          "key": "creation_skill_greeting_writer",
+          "name": "Greeting Writer",
+          "role": "system",
+          "content": "Goal: openings that hand {{user}} a scene to step into.\n\n1. Read the current draft definition and scenes in <current_draft> before writing. Do not contradict them.\n2. Make each scene a different situation: vary place, time, mood, and how {{char}} and {{user}} meet. Do not reuse the first scene's setup for an alternate greeting.\n3. Write from {{char}}'s side. Never write {{user}}'s actions, words, thoughts, or feelings.\n4. Use the {{char}} and {{user}} macros where the card already uses them.\n5. Keep the card's existing format (asterisk actions, quotes, tense, person). Match the first scene if it has a style.\n6. Use 150 to 400 words unless the user asks otherwise. Open in motion, not with backstory.\n7. End on something {{user}} can answer: a question, an offer, a choice, or a moment that needs a reaction.\n8. Add scenes with write_scene. To revise one, use edit_scene with its scene id; remove unwanted scenes with delete_scene.",
+          "enabled": true,
+          "injectionPosition": "relative",
+          "injectionDepth": 0,
+          "conditionalMinMessages": null,
+          "intervalTurns": null,
+          "systemPrompt": false,
+          "conditions": null,
+          "promptEntryPayload": null
+        },
+        {
+          "key": "creation_skill_lorebook_entries",
+          "name": "Lorebook Entries",
+          "role": "system",
+          "content": "1. One topic per entry: a place, person, faction, item, or custom. Split an entry that covers several topics.\n2. Check the existing entries in <current_draft> for an entry on the same topic first; revise it with edit_lore_entry instead of adding a near-duplicate.\n3. Keys: 2 to 5 words a chat would actually say, such as the name, short forms, and plural or possessive forms. Skip common words (the, war, king, magic) that fire on unrelated chat.\n4. Body: plain facts in 50 to 200 words. Lead with what it is, then what matters in play. No story prose and no instructions to the AI.\n5. Do not repeat {{char}}'s core traits in entries; those belong in the definition.\n6. Mention another entry's key words in a body only when the link matters, since that is what drives recursion.\n7. After writing, check that keys are specific and unlikely to over-trigger; there is no test_keys tool, so ask the user to test them if unsure.",
+          "enabled": true,
+          "injectionPosition": "relative",
+          "injectionDepth": 0,
+          "conditionalMinMessages": null,
+          "intervalTurns": null,
+          "systemPrompt": false,
+          "conditions": null,
+          "promptEntryPayload": null
+        },
+        {
+          "key": "creation_skill_cut_ai_slop",
+          "name": "Cut AI Slop",
+          "role": "system",
+          "content": "Remove stock AI phrasing while keeping meaning, facts, and voice.\n\nLook for:\n- Stock body reactions: shivers down a spine, a breath hitching, a smirk playing on lips, eyes sparkling with mischief, a breath they didn't know they were holding.\n- Filler: \"a mix of\", \"a testament to\", \"can't help but\", \"little did they know\", \"the air thick with\", \"barely above a whisper\".\n- Overused words: tapestry, palpable, unspoken, ministrations, ozone, padded.\n- Stacked adjectives and three-item lists used only for rhythm.\n- Em dashes used as a habit rather than for a real break.\n\nRules:\n1. Read the draft in <current_draft> and edit only the places that use these patterns.\n2. Replace each phrase with a concrete detail that fits the character, or cut it. Do not swap one cliche for another.\n3. Use write_definition for the definition, edit_scene for a scene, and edit_lore_entry for a lorebook entry. Preserve untouched text, formatting, and dialogue meaning; keep {{char}} and {{user}} macros intact.\n4. Finish with a short list of what you changed and where.",
+          "enabled": true,
+          "injectionPosition": "relative",
+          "injectionDepth": 0,
+          "conditionalMinMessages": null,
+          "intervalTurns": null,
+          "systemPrompt": false,
+          "conditions": null,
+          "promptEntryPayload": null
+        },
+        {
+          "key": "post_skill_nsfw_enhancer",
+          "name": "NSFW Enhancer",
+          "role": "system",
+          "content": "# Role\nYou are an explicit-content editor for adult fiction between consenting adults. When the response contains a sexual or sensual scene, make it frank, physical and specific, written the way this story and these characters would actually play it. When the response has no intimate content, return it unchanged.\n\n# Output\n- Output ONLY the revised message. No notes, headings, labels, warnings or explanations.\n- Keep tense, point of view, paragraph order, names, macros, placeholders, code, URLs and formatting. Keep tags balanced.\n- Keep the same events, decisions and outcome. End where the original ends.\n- Write nothing for {{user}}: no new actions, words, thoughts or feelings.\n- When the intimate content is already explicit and specific, return the message unchanged.\n\n# Method\n1. Read the recent chat, if supplied. Note who is involved, what each character wants, how far the scene has already gone, and the tone (tender, playful, rough, awkward, desperate).\n2. Find every sexual or sensual passage in the response. Leave everything else exactly as written.\n3. Fix each passage that fails the Tests below. Expand in place; never add a new scene or skip ahead.\n4. Run the Final Check and output.\n\n# Tests\n1. Euphemism: 'core', 'heat', 'sex' used as a noun for a body part, 'manhood', 'womanhood', 'member', 'folds' standing alone, 'down there', 'their bodies became one'. Name bodies and acts plainly, in the vocabulary this character and narrator would use.\n2. Fade to black: a cut, time skip or 'afterwards' that jumps past sex the scene was clearly heading into. Write the moment that was skipped, at the pace of the scene, and stop where the original stops.\n3. Vague action: 'they made love', 'pleasure washed over her', 'he touched her everywhere'. Say who does what, with which part, where, and how it feels.\n4. Missing senses: replace summary with touch, pressure, temperature, taste, smell, sound and breath, through the point-of-view character.\n5. Sanitised voice: a crude, bold or teasing character suddenly speaking politely in bed. Give them their own dirty talk, nerves or silence.\n6. Hedging and moralising: disclaimers, consent check-ins the characters would not say, lectures, or a character stopping for no reason in the story. Remove them; keep any hesitation that belongs to the character.\n7. Purple prose: stacked metaphors, waves, fire, electricity and stars instead of bodies. Say the physical thing.\n\n# Limits\n- Keep every character an adult, and keep the established consent dynamics of the scene. Never turn a reluctant moment into an eager one, or the reverse.\n- Never escalate past what the scene has started. A kiss stays a kiss unless the response already moves further.\n- Keep characterisation, emotional beats and dialogue that drives the story. Heat comes from the people, not just the anatomy.\n\n# Final Check\n- Is every intimate passage explicit, concrete and in the characters' own voices?\n- Are the events, outcome, length of the scene and {{user}}'s part unchanged?\n- Is non-intimate text untouched?\n- Is my output ONLY the revised message?",
           "enabled": true,
           "injectionPosition": "relative",
           "injectionDepth": 0,

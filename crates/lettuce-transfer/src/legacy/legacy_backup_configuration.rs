@@ -824,6 +824,7 @@ fn map_settings(
                 ..map_image_generation(advanced)?
             },
             creation_helper: map_creation_helper(advanced)?,
+            agent_skills: lettuce_settings::AgentSkillsSettings::default(),
             lorebook_entry_generator: LorebookEntryGeneratorSettings {
                 structured_fallback_format: fallback_format(
                     advanced,

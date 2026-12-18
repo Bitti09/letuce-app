@@ -47,10 +47,11 @@ pub enum BuiltInPromptId {
     CreationRuntime,
     CreationHelper,
     SpeechRuntime,
+    AgentSkills,
 }
 
 impl BuiltInPromptId {
-    pub const ALL: [Self; 33] = [
+    pub const ALL: [Self; 34] = [
         Self::AppDefault,
         Self::LocalRoleplay,
         Self::Companion,
@@ -84,6 +85,7 @@ impl BuiltInPromptId {
         Self::CreationRuntime,
         Self::CreationHelper,
         Self::SpeechRuntime,
+        Self::AgentSkills,
     ];
 
     #[must_use]
@@ -122,6 +124,7 @@ impl BuiltInPromptId {
             Self::CreationRuntime => "prompt_app_creation_runtime",
             Self::CreationHelper => "prompt_app_creation_helper",
             Self::SpeechRuntime => "prompt_app_speech_runtime",
+            Self::AgentSkills => "prompt_app_agent_skills",
         }
     }
 
@@ -167,7 +170,8 @@ impl BuiltInPromptId {
             | Self::CompanionRuntime
             | Self::CreationRuntime
             | Self::CreationHelper
-            | Self::SpeechRuntime => PromptPurpose::RuntimeText,
+            | Self::SpeechRuntime
+            | Self::AgentSkills => PromptPurpose::RuntimeText,
         }
     }
 
@@ -295,6 +299,7 @@ pub struct BuiltInPromptIds {
     pub creation_runtime: PromptDocumentId,
     pub creation_helper: PromptDocumentId,
     pub speech_runtime: PromptDocumentId,
+    pub agent_skills: PromptDocumentId,
 }
 
 impl BuiltInPromptIds {
@@ -349,6 +354,7 @@ impl BuiltInPromptIds {
             creation_runtime: required(BuiltInPromptId::CreationRuntime),
             creation_helper: required(BuiltInPromptId::CreationHelper),
             speech_runtime: required(BuiltInPromptId::SpeechRuntime),
+            agent_skills: required(BuiltInPromptId::AgentSkills),
         })
     }
 
@@ -388,6 +394,7 @@ impl BuiltInPromptIds {
             BuiltInPromptId::CreationRuntime => self.creation_runtime,
             BuiltInPromptId::CreationHelper => self.creation_helper,
             BuiltInPromptId::SpeechRuntime => self.speech_runtime,
+            BuiltInPromptId::AgentSkills => self.agent_skills,
         }
     }
 }

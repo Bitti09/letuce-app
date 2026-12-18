@@ -251,6 +251,10 @@ fn apply(
             settings.creation_helper = convert(value, "creation_helper")?;
             "creation_helper"
         }
+        dto::SettingsPatch::AgentSkills { value } => {
+            settings.agent_skills = convert(value, "agent_skills")?;
+            "agent_skills"
+        }
         dto::SettingsPatch::LorebookGenerator { value } => {
             if value
                 .default_target_count

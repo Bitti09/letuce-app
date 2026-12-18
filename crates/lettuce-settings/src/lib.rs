@@ -23,7 +23,7 @@ pub use device::{
     MAX_CERTIFICATE_NAME_BYTES, MAX_CERTIFICATE_PEM_BYTES, TrustedCertificate,
 };
 pub use global::{
-    CompanionSoulWriterSettings, CreationHelperSettings, CreationHelperToolFallback,
+    AgentSkillsSettings, CompanionSoulWriterSettings, CreationHelperSettings, CreationHelperToolFallback,
     DEFAULT_DUPLICATE_THRESHOLD_BASIS_POINTS, DEFAULT_LOREBOOK_SCAN_DEPTH,
     DEFAULT_MIN_SIMILARITY_BASIS_POINTS,
     DeviceUiStateStore, DynamicMemoryPromptSelection, DynamicMemorySettings, EmbeddingSettings,

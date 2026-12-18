@@ -987,6 +987,8 @@ pub(crate) struct CreatorJobDetail {
     pub helper_prompt: lettuce_context::PromptDocument,
     pub runtime_prompt: lettuce_context::PromptDocument,
     #[serde(default)]
+    pub agent_skills: Vec<String>,
+    #[serde(default)]
     pub selected_model_profile_id: Option<String>,
     #[serde(default)]
     pub image_input: bool,
@@ -1000,6 +1002,7 @@ fn profile(
         ResolvedInferenceProfile,
         lettuce_settings::CreationHelperSettings,
         bool,
+        lettuce_settings::AgentSkillsSettings,
     ),
     ApiError,
 > {
@@ -1075,6 +1078,7 @@ fn profile(
         },
         settings.settings.creation_helper,
         image_input,
+        settings.settings.agent_skills,
     ))
 }
 
@@ -1185,7 +1189,8 @@ async fn enqueue(
             db.creator_reconcile(id, context.now()).map_err(failure)?;
             let workflow = db.load_workflow(id).map_err(failure)?;
             let inputs = turn_inputs(context, &request)?;
-            let (profile, settings, image_input) = profile(context, selected)?;
+            let (profile, settings, image_input, agent_skills_settings) =
+                profile(context, selected)?;
             let attempt_id = GenerationAttemptId::new();
             let helper_prompt = crate::generation::runtime_text::RuntimeText::load(
                 db,
@@ -1201,6 +1206,12 @@ async fn enqueue(
             .map_err(|error| api_error(ApiErrorCode::Unavailable, error.to_string()))?
             .document()
             .clone();
+            let agent_skills = crate::generation::agent_skills::creation_skill_prompts(
+                db,
+                &agent_skills_settings,
+                workflow.target.kind(),
+            )
+            .map_err(|error| api_error(ApiErrorCode::Unavailable, error.to_string()))?;
             let detail = CreatorJobDetail {
                 workflow_id: id,
                 attempt_id,
@@ -1211,6 +1222,7 @@ async fn enqueue(
                         == lettuce_settings::CreationHelperToolFallback::Native,
                 helper_prompt,
                 runtime_prompt,
+                agent_skills,
                 selected_model_profile_id: request.model_profile_id.clone(),
                 image_input,
             };

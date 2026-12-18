@@ -493,6 +493,10 @@
     "lorebooks": {
       "title": "Lorebooks",
       "subtitle": "Schlüsselwortabgleich und die Lorebook-Schreiber"
+    },
+    "agentSkills": {
+      "title": "Agent-Skills",
+      "subtitle": "Schreib- und Antwort-Skills"
     }
   },
   "about": {
@@ -2541,5 +2545,30 @@
     "reconfigureSkip": "Aktuelle Modelleinstellungen behalten",
     "reconfigured_one": "{{count}} lokales Modell nutzt jetzt die neue GPU-Einrichtung.",
     "reconfigured_other": "{{count}} lokale Modelle nutzen jetzt die neue GPU-Einrichtung."
+  },
+  "agentSkills": {
+    "loading": "Agent-Skills werden geladen",
+    "tabsLabel": "Agent-Skill-Kategorien",
+    "tabs": {
+      "normal": "Normal",
+      "erotic": "Erotisch",
+      "spicy": "Spicy"
+    },
+    "normalGroup": "Schreib-Skills",
+    "eroticGroup": "Erwachsenen-Skills",
+    "safetyGroup": "Sicherheit",
+    "greetingWriter": "Greeting Writer",
+    "greetingWriterBody": "Use when writing or revising character greeting scenes and alternate greetings.",
+    "lorebookEntries": "Lorebook Entries",
+    "lorebookEntriesBody": "Use when adding lorebook entries or revising their keys or bodies.",
+    "cutAiSlop": "Cut AI Slop",
+    "cutAiSlopBody": "Wird verwendet, wenn der Nutzer Prosa in einer Karte oder einem Lorebook bereinigen oder straffen möchte.",
+    "nsfwEnhancer": "NSFW Enhancer",
+    "nsfwEnhancerBody": "Überarbeitet Antworten mit intimen Szenen expliziter und konkreter. Läuft nach der Antwort.",
+    "nsfwEnhancerRequiresPureOff": "Deaktiviere den Pure-Modus in Sicherheit, um diesen Skill zu nutzen.",
+    "refusalGuard": "Original behalten, wenn ein Agent ablehnt",
+    "refusalGuardBody": "Verwirft eine ablehnende Überarbeitung und behält die ursprüngliche Antwort.",
+    "spicyComingSoonTitle": "Coming soon",
+    "spicyComingSoonBody": "Extreme Prompts sind noch nicht verfügbar."
   }
 }

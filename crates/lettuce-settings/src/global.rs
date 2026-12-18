@@ -61,6 +61,8 @@ pub struct GlobalSettings {
     #[serde(default)]
     pub creation_helper: CreationHelperSettings,
     #[serde(default)]
+    pub agent_skills: AgentSkillsSettings,
+    #[serde(default)]
     pub lorebook_entry_generator: LorebookEntryGeneratorSettings,
     #[serde(default)]
     pub companion_soul_writer: CompanionSoulWriterSettings,
@@ -112,6 +114,7 @@ impl Default for GlobalSettings {
             embedding: EmbeddingSettings::default(),
             image_generation: ImageGenerationSettings::default(),
             creation_helper: CreationHelperSettings::default(),
+            agent_skills: AgentSkillsSettings::default(),
             lorebook_entry_generator: LorebookEntryGeneratorSettings::default(),
             companion_soul_writer: CompanionSoulWriterSettings::default(),
             ui_preferences: UiPreferences::default(),
@@ -322,6 +325,30 @@ impl Default for CreationHelperSettings {
             streaming: true,
             enabled_tools: None,
             tool_fallback: CreationHelperToolFallback::Native,
+        }
+    }
+}
+
+/// Optional writing skills. Normal skills guide Smart Creator; erotic skills
+/// add the post-reply enhancer and its refusal guard.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct AgentSkillsSettings {
+    pub greeting_writer: bool,
+    pub lorebook_entries: bool,
+    pub cut_ai_slop: bool,
+    pub nsfw_enhancer: bool,
+    pub refusal_guard: bool,
+}
+
+impl Default for AgentSkillsSettings {
+    fn default() -> Self {
+        Self {
+            greeting_writer: true,
+            lorebook_entries: true,
+            cut_ai_slop: true,
+            nsfw_enhancer: false,
+            refusal_guard: true,
         }
     }
 }

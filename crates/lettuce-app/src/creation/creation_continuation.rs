@@ -201,6 +201,7 @@ pub struct CreationContinuationCoordinator<'a, R: ?Sized, I: ?Sized> {
         lettuce_context::PromptDocument,
         lettuce_context::PromptDocument,
     )>,
+    agent_skills: Option<Vec<String>>,
     round_observer: Option<&'a dyn CreationRoundObserver>,
     session_media: Option<&'a dyn CreationSessionMedia>,
 }
@@ -222,6 +223,7 @@ impl<
             inference,
             tool_fallback: None,
             prompt_documents: None,
+            agent_skills: None,
             round_observer: None,
             session_media: None,
         }
@@ -254,6 +256,12 @@ impl<
         runtime: lettuce_context::PromptDocument,
     ) -> Self {
         self.prompt_documents = Some((helper, runtime));
+        self
+    }
+
+    #[must_use]
+    pub fn with_agent_skills(mut self, agent_skills: Vec<String>) -> Self {
+        self.agent_skills = Some(agent_skills);
         self
     }
 
@@ -693,6 +701,7 @@ impl<
                 .map_err(|_| CreationContinuationError::RuntimeTextUnavailable)?,
             }
             .with_literal_names(),
+            agent_skills: self.agent_skills.clone().unwrap_or_default(),
             dialogue: self
                 .repository
                 .list_creation_dialogue(attempt.workflow_id, attempt.turn_id)?,
@@ -838,6 +847,7 @@ struct CreationPromptText {
     tool_fallback: Option<lettuce_creation::CreationFallbackFormat>,
     helper: crate::generation::runtime_text::RuntimeText,
     runtime: crate::generation::runtime_text::RuntimeText,
+    agent_skills: Vec<String>,
     dialogue: Vec<lettuce_creation::CreationDialogueTurn>,
 }
 
@@ -895,6 +905,7 @@ fn build_creation_inference_request(
     let messages = crate::creation::creation_prompt::creation_context_messages(
         &text.helper,
         &text.runtime,
+        &text.agent_skills,
         &base.draft,
         media,
         &text.dialogue,
