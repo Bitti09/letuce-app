@@ -2064,6 +2064,16 @@ impl Run<'_> {
                 "forced reasoning prefill appended to prompt"
             );
         }
+        let reasoning_close = self
+            .request
+            .reasoning
+            .reasoning_prefill
+            .map_or(ReasoningPrefill::Gemma.close(), ReasoningPrefill::close);
+        // A reply begins mid-thought whenever the generation prompt already
+        // opened a reasoning channel: either we prefilled it for forced
+        // reasoning, or the chat template itself opens the thought channel.
+        let reply_starts_in_reasoning = self.request.reasoning.reasoning_prefill.is_some()
+            || prompt_opens_reasoning_channel(&built_prompt.prompt);
         if built_prompt.chat_template_result.is_some() {
             tracing::debug!(
                 payload = %self.structured_debug_payload(&built_prompt),
@@ -2936,8 +2946,8 @@ impl Run<'_> {
         );
         let mut sampler = built_sampler.sampler;
         let stream = self.request.stream;
-        let mut thinking = if let Some(prefill) = self.request.reasoning.reasoning_prefill {
-            ThinkingTagParser::starting_in_reasoning(prefill.close())
+        let mut thinking = if reply_starts_in_reasoning {
+            ThinkingTagParser::starting_in_reasoning(reasoning_close)
         } else {
             ThinkingTagParser::default()
         };
@@ -3295,11 +3305,11 @@ impl Run<'_> {
             .map(ToOwned::to_owned);
         let raw_content = extract_text_content(self.final_message.get("content"));
         let content = raw_content.as_deref().filter(|value| !value.is_empty());
-        let normalized = if let Some(prefill) = self.request.reasoning.reasoning_prefill {
+        let normalized = if reply_starts_in_reasoning {
             normalize_thinking_content_starting_in_reasoning(
                 content,
                 explicit_reasoning.as_deref(),
-                prefill.close(),
+                reasoning_close,
             )
         } else {
             normalize_thinking_content(content, explicit_reasoning.as_deref())
@@ -3637,6 +3647,18 @@ fn drain_utf8(pending: &mut Vec<u8>) -> String {
     piece
 }
 
+/// Whether the prompt ends inside an open Gemma reasoning channel: a chat
+/// template can open `<|channel>thought` in its generation prompt when
+/// thinking is enabled, so the reply starts mid-thought without emitting the
+/// opening tag.
+fn prompt_opens_reasoning_channel(prompt: &str) -> bool {
+    const OPEN: &str = "<|channel>thought";
+    match prompt.rfind(OPEN) {
+        Some(open_index) => !prompt[open_index..].contains(ReasoningPrefill::Gemma.close()),
+        None => false,
+    }
+}
+
 /// The text of a message's content: a string, the `text` parts joined by
 /// newlines (`None` when blank), or any other value as JSON.
 fn extract_text_content(content: Option<&Value>) -> Option<String> {
@@ -3675,6 +3697,32 @@ mod tests {
         assert!(pending.is_empty());
         let mut invalid = vec![b'x', 0xFF, b'y'];
         assert_eq!(drain_utf8(&mut invalid), "x\u{fffd}y");
+    }
+
+    #[test]
+    fn detects_generation_prompt_open_reasoning_channel() {
+        // Newer Gemma4 template: generation prompt leaves the thought channel open.
+        assert!(prompt_opens_reasoning_channel(
+            "<|turn>model\n<|channel>thought\n"
+        ));
+        // Forced-reasoning prefill produces the same open channel.
+        assert!(prompt_opens_reasoning_channel(
+            "<|turn>user\nhi<turn|>\n<|turn>model\n<|channel>thought\n"
+        ));
+        // Empty, immediately-closed thought (enable_thinking off) is NOT open.
+        assert!(!prompt_opens_reasoning_channel(
+            "<|turn>model\n<|channel>thought\n<channel|>"
+        ));
+        // Malformed force-on-new-template tail still ends open.
+        assert!(prompt_opens_reasoning_channel(
+            "<|turn>model\n<|channel>thought\n<channel|><|channel>thought\n"
+        ));
+        // Bare model turn (old template) does not open a channel.
+        assert!(!prompt_opens_reasoning_channel("<|turn>model\n"));
+        // A fully closed thought earlier in the prompt is not an open channel.
+        assert!(!prompt_opens_reasoning_channel(
+            "<|channel>thought\nreasoned<channel|>answer<turn|>\n"
+        ));
     }
 
     #[test]
