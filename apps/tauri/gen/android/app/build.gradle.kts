@@ -122,7 +122,7 @@ tasks.named("preBuild") {
 val applicationIdOverride = providers
     .gradleProperty("lettuceApplicationId")
     .orElse(providers.environmentVariable("LETTUCE_ANDROID_APPLICATION_ID"))
-    .orElse("com.lettuceai.app")
+    .orElse("com.bitti09.lettuceai.app")
     .get()
 
 android {

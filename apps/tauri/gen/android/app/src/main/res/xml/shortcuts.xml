@@ -8,7 +8,7 @@
         android:shortcutLongLabel="@string/shortcut_new_character_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.lettuceai.app"
+            android:targetPackage="com.bitti09.lettuceai.app"
             android:targetClass="com.lettuceai.app.MainActivity"
             android:data="lettuceai://open/characters/new" />
     </shortcut>
@@ -20,7 +20,7 @@
         android:shortcutLongLabel="@string/shortcut_library_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.lettuceai.app"
+            android:targetPackage="com.bitti09.lettuceai.app"
             android:targetClass="com.lettuceai.app.MainActivity"
             android:data="lettuceai://open/library" />
     </shortcut>
@@ -32,7 +32,7 @@
         android:shortcutLongLabel="@string/shortcut_chats_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.lettuceai.app"
+            android:targetPackage="com.bitti09.lettuceai.app"
             android:targetClass="com.lettuceai.app.MainActivity"
             android:data="lettuceai://open/" />
     </shortcut>

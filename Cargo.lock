@@ -7118,7 +7118,7 @@ dependencies = [
 [[package]]
 name = "whisper-rs"
 version = "0.16.0"
-source = "git+https://codeberg.org/MegalithOfficial/whisper-rs.git?rev=f07c0541e75ecc75c1cf5fd53960251bd6d192fc#f07c0541e75ecc75c1cf5fd53960251bd6d192fc"
+source = "git+https://github.com/Bitti09/whisper-rs?rev=e28f5bea6571786172b0ac6145363f29ae15c261#e28f5bea6571786172b0ac6145363f29ae15c261"
 dependencies = [
  "libc",
  "tracing",
@@ -7128,7 +7128,7 @@ dependencies = [
 [[package]]
 name = "whisper-rs-sys"
 version = "0.15.0"
-source = "git+https://codeberg.org/MegalithOfficial/whisper-rs.git?rev=f07c0541e75ecc75c1cf5fd53960251bd6d192fc#f07c0541e75ecc75c1cf5fd53960251bd6d192fc"
+source = "git+https://github.com/Bitti09/whisper-rs?rev=e28f5bea6571786172b0ac6145363f29ae15c261#e28f5bea6571786172b0ac6145363f29ae15c261"
 dependencies = [
  "bindgen",
  "cfg-if",
