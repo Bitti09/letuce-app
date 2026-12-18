@@ -371,6 +371,7 @@ pub fn profile_lora_architecture(profile_id: Option<&str>) -> Option<&'static st
         "flux-2-klein-9b" | "flux-2-klein-base-9b" => Some("flux2-klein-9b"),
         "krea-2-turbo" | "krea-2-raw" => Some("krea-2"),
         "qwen-image-edit-2511" => Some("qwen-image-edit-2511"),
+        "qwen-image-2.1" => Some("qwen-image-2.1"),
         _ => None,
     }
 }
@@ -1022,7 +1023,12 @@ mod tests {
             lora_compatibility(Some("flux1"), Some("flux-2-klein-4b")),
             LoraCompatibility::Incompatible
         );
+        assert_eq!(
+            lora_compatibility(Some("qwen-image-2.1"), Some("qwen-image-2.1")),
+            LoraCompatibility::Compatible
+        );
         assert!(lora_architecture_supported("krea-2"));
+        assert!(lora_architecture_supported("qwen-image-2.1"));
         assert!(!lora_architecture_supported("sdxl"));
     }
 

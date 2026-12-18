@@ -627,6 +627,108 @@
         "qwen2.5vl-7b"
       ],
       "encoder_parameter_billions": 7.0
+    },
+    {
+      "id": "qwen-image-2.1",
+      "display_name": "Qwen Image 2.1",
+      "family": "Qwen",
+      "description": "Unified text-to-image and multi-reference editing with native transparency and strong in-image text rendering.",
+      "license": "Qwen-Image Research License (non-commercial)",
+      "source_url": "https://huggingface.co/Qwen/Qwen-Image-2.1",
+      "supports_text_to_image": true,
+      "supports_image_edit": true,
+      "max_reference_images": 10,
+      "requires_reference_image": false,
+      "recommended_for_scenes": true,
+      "default_width": 1024,
+      "default_height": 1024,
+      "default_steps": 35,
+      "default_cfg": 6.0,
+      "minimum_runtime_build": 883,
+      "variants": [
+        {
+          "id": "q3-k",
+          "label": "Q3 K (smaller)",
+          "description": "Lower memory use with a modest quality tradeoff.",
+          "recommended": false,
+          "smaller": true,
+          "diffusion": {
+            "role": "diffusion_model",
+            "repo": "leejet/Qwen-Image-2.1-GGUF",
+            "revision": "cc11433936a06e9765f7c0c0b1f0436cfd2b9856",
+            "filename": "qwen_image_2.1-Q3_K.gguf",
+            "bytes": 3270553632,
+            "sha256": "5a6352cb450d334ba17a9d18c7fd8c3e774799245b9da0f963ce0c6624deb758"
+          }
+        },
+        {
+          "id": "q4-k",
+          "label": "Q4 K (recommended)",
+          "description": "Best default balance of image quality, speed, and memory.",
+          "recommended": true,
+          "smaller": false,
+          "diffusion": {
+            "role": "diffusion_model",
+            "repo": "leejet/Qwen-Image-2.1-GGUF",
+            "revision": "cc11433936a06e9765f7c0c0b1f0436cfd2b9856",
+            "filename": "qwen_image_2.1-Q4_K.gguf",
+            "bytes": 4197494816,
+            "sha256": "29f9c83c249ff0292fb2943fceddfa2319b446601866c82a4f8be062abea72c2"
+          }
+        },
+        {
+          "id": "q6-k",
+          "label": "Q6 K (higher quality)",
+          "description": "Higher precision with greater memory and storage use.",
+          "recommended": false,
+          "smaller": false,
+          "diffusion": {
+            "role": "diffusion_model",
+            "repo": "leejet/Qwen-Image-2.1-GGUF",
+            "revision": "cc11433936a06e9765f7c0c0b1f0436cfd2b9856",
+            "filename": "qwen_image_2.1-Q6_K.gguf",
+            "bytes": 5996851232,
+            "sha256": "1c51d1a8e6cf2b215719dea0c4f0f4cbfff9214a1c7571e57913f57d6a9c3c12"
+          }
+        }
+      ],
+      "shared_components": [
+        {
+          "role": "text_encoder",
+          "repo": "unsloth/Qwen3-VL-8B-Instruct-GGUF",
+          "revision": "b93a7ee713758252c555be4210c00540df954dc2",
+          "filename": "Qwen3-VL-8B-Instruct-Q4_K_M.gguf",
+          "bytes": 5027785568,
+          "sha256": "108e7ff92b78eefd3db4741885104acba514255c11b617d3c7b197a5f46efe89"
+        },
+        {
+          "role": "vision_encoder",
+          "repo": "unsloth/Qwen3-VL-8B-Instruct-GGUF",
+          "revision": "b93a7ee713758252c555be4210c00540df954dc2",
+          "filename": "mmproj-BF16.gguf",
+          "bytes": 1162569280,
+          "sha256": "6516bb64bae1503a0fcd7ec9fa39655f8c481580be0a0a066397941d9761c9f4"
+        },
+        {
+          "role": "vae",
+          "repo": "Comfy-Org/Qwen-Image-2.1",
+          "revision": "0217efd1d9c9452e84f6448903d6e21bfa171ffd",
+          "filename": "vae/qwen_image_2.1_vae_bf16.safetensors",
+          "bytes": 675509688,
+          "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9"
+        }
+      ],
+      "diffusion_markers": [
+        "qwen-image-2.1",
+        "qwen_image_2.1",
+        "qwen-image-2-1",
+        "qwen_image_2_1"
+      ],
+      "encoder_markers": [
+        "qwen3-vl-8b",
+        "qwen3vl-8b"
+      ],
+      "encoder_parameter_billions": 8.0
     }
   ],
   "upscaler": {

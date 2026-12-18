@@ -88,7 +88,7 @@ pub fn repo_compatibility(
 fn vae_family_term(profile: &DiffusionProfile) -> &'static str {
     if profile.id.starts_with("krea") {
         "wan"
-    } else if profile.id == "qwen-image-edit-2511" {
+    } else if profile.id.starts_with("qwen-image") {
         "qwen"
     } else {
         "flux"
@@ -230,13 +230,13 @@ pub fn role_compatible(
             .iter()
             .any(|marker| evidence.contains(marker.as_str())),
         DiffusionComponentRole::VisionEncoder => {
-            profile.id == "qwen-image-edit-2511"
+            profile.id.starts_with("qwen-image")
                 && (evidence.contains("mmproj") || evidence.contains("vision"))
         }
         DiffusionComponentRole::Vae if profile.id.starts_with("krea") => {
             evidence.contains("wan") && evidence.contains("vae")
         }
-        DiffusionComponentRole::Vae if profile.id == "qwen-image-edit-2511" => {
+        DiffusionComponentRole::Vae if profile.id.starts_with("qwen-image") => {
             evidence.contains("qwen") && evidence.contains("vae")
         }
         DiffusionComponentRole::Vae => {
@@ -256,6 +256,8 @@ pub fn gguf_architecture_hint(bytes: &[u8]) -> Option<String> {
     [
         "qwen2.5-vl-7b",
         "qwen2.5vl-7b",
+        "qwen3-vl-8b",
+        "qwen3vl-8b",
         "qwen3-vl-4b",
         "qwen3vl-4b",
         "qwen3-8b",
@@ -511,6 +513,7 @@ mod tests {
             ("krea-2-turbo", "vendor/Krea-2-Turbo-GGUF"),
             ("krea-2-raw", "vendor/Krea-2-Raw-GGUF"),
             ("qwen-image-edit-2511", "vendor/Qwen-Image-Edit-2511-GGUF"),
+            ("qwen-image-2.1", "vendor/Qwen-Image-2.1-GGUF"),
         ] {
             assert!(
                 repo_compatibility(profile(profile_id), model_id, &[], &json!({})).0,
@@ -595,6 +598,40 @@ mod tests {
             !profile("z-image")
                 .required_roles()
                 .contains(&DiffusionComponentRole::VisionEncoder)
+        );
+    }
+
+    #[test]
+    fn qwen_image_2_1_accepts_its_bundle_files_and_architecture_hint() {
+        let qwen = profile("qwen-image-2.1");
+        use DiffusionComponentRole::{TextEncoder, Vae, VisionEncoder};
+        assert!(role_compatible(
+            qwen,
+            TextEncoder,
+            "unsloth/Qwen3-VL-8B-Instruct-GGUF",
+            "Qwen3-VL-8B-Instruct-Q4_K_M.gguf"
+        ));
+        assert!(role_compatible(
+            qwen,
+            VisionEncoder,
+            "unsloth/Qwen3-VL-8B-Instruct-GGUF",
+            "mmproj-BF16.gguf"
+        ));
+        assert!(role_compatible(
+            qwen,
+            Vae,
+            "Comfy-Org/Qwen-Image-2.1",
+            "vae/qwen_image_2.1_vae_bf16.safetensors"
+        ));
+        assert!(role_search_matches(
+            qwen,
+            Vae,
+            "Comfy-Org/Qwen-Image-2.1",
+            &[]
+        ));
+        assert_eq!(
+            gguf_architecture_hint(b"general.architecture = qwen3-vl-8b").as_deref(),
+            Some("qwen3-vl-8b")
         );
     }
 

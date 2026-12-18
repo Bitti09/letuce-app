@@ -353,6 +353,7 @@ mod tests {
                 "krea-2-turbo",
                 "krea-2-raw",
                 "qwen-image-edit-2511",
+                "qwen-image-2.1",
             ]
         );
         let turbo = catalog.profile("z-image-turbo").expect("turbo");
@@ -375,6 +376,25 @@ mod tests {
             ]
         );
         assert_eq!(qwen.encoder_parameter_billions, 7.0);
+        let qwen21 = catalog.profile("qwen-image-2.1").expect("qwen 2.1");
+        assert_eq!(
+            qwen21.required_roles(),
+            [
+                DiffusionComponentRole::DiffusionModel,
+                DiffusionComponentRole::TextEncoder,
+                DiffusionComponentRole::VisionEncoder,
+                DiffusionComponentRole::Vae,
+            ]
+        );
+        assert_eq!(qwen21.default_steps, 35);
+        assert_eq!(qwen21.default_cfg, 6.0);
+        assert_eq!(qwen21.max_reference_images, Some(10));
+        assert_eq!(qwen21.minimum_runtime_build, Some(883));
+        assert_eq!(qwen21.encoder_parameter_billions, 8.0);
+        assert!(qwen21.supports_text_to_image);
+        assert!(qwen21.supports_image_edit);
+        assert_eq!(qwen21.check_runtime("master-883-abc1234"), Ok(()));
+        assert!(qwen21.check_runtime("master-882-abc1234").is_err());
         assert_eq!(
             catalog.upscaler.sha256,
             "f872d837d3c90ed2e05227bed711af5671a6fd1c9f7d7e91c911a61f155e99da"
@@ -423,6 +443,10 @@ mod tests {
         assert_eq!(
             detected("/models/flux/./FLUX.2-klein-base-9B-Q4_0.gguf"),
             Some("flux-2-klein-base-9b")
+        );
+        assert_eq!(
+            detected("/models/Qwen-Image-2.1-GGUF/qwen_image_2.1-Q4_K.gguf"),
+            Some("qwen-image-2.1")
         );
         assert_eq!(
             catalog

@@ -560,7 +560,7 @@ mod tests {
                 "No stable-diffusion.cpp release assets match this operating system and architecture."
             )
         );
-        assert_eq!(view.profiles.len(), 8);
+        assert_eq!(view.profiles.len(), 9);
         assert!(view.profiles.iter().all(|profile| profile.supports_lora));
         assert!(
             view.profiles
@@ -574,7 +574,7 @@ mod tests {
             detected.profile.map(|profile| profile.id),
             Some("z-image-turbo".to_owned())
         );
-        assert_eq!(LocalDiffusionEngine::bundle_profiles().len(), 8);
+        assert_eq!(LocalDiffusionEngine::bundle_profiles().len(), 9);
         std::fs::remove_dir_all(root).ok();
     }
 
