@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use lettuce_image_generation::sd_runtime::lora_library::normalize_lora_keywords;
+use lettuce_image_generation::normalize_lora_keywords;
 use serde::Deserialize;
 use serde_json::Value;
 

@@ -48,7 +48,6 @@ lettuce-embeddings = { path = "crates/lettuce-embeddings" }
 lettuce-image-generation = { path = "crates/lettuce-image-generation" }
 lettuce-inference = { path = "crates/lettuce-inference" }
 lettuce-jobs = { path = "crates/lettuce-jobs" }
-lettuce-local-llm = { path = "crates/lettuce-local-llm" }
 lettuce-media = { path = "crates/lettuce-media" }
 lettuce-memory = { path = "crates/lettuce-memory" }
 lettuce-model-hub = { path = "crates/lettuce-model-hub" }
@@ -73,9 +72,6 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"
 tracing = "0.1"
 tracing-appender = "0.2"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
-whisper-rs = { git = "https://github.com/Bitti09/whisper-rs", rev = "e28f5bea6571786172b0ac6145363f29ae15c261", features = ["tracing_backend", "llama-ggml"] }
-llama-cpp-2 = { git = "https://github.com/MegalithOfficial/llama-cpp-rs", rev = "68ff4319ea868eff6c7daec281fafa8c1ec4c8b6", features = ["mtmd"] }
-llama-cpp-sys-2 = { git = "https://github.com/MegalithOfficial/llama-cpp-rs", rev = "68ff4319ea868eff6c7daec281fafa8c1ec4c8b6" }
 sysinfo = { version = "0.33", default-features = false, features = ["system"] }
 windows = { version = "0.58", features = ["Win32_Graphics_Dxgi"] }
 unified-entity-card = "0.2.0"

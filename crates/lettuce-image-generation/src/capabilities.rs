@@ -46,13 +46,6 @@ struct ProviderOptions {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct SdcppOptions {
-    samplers: Vec<String>,
-    schedulers: Vec<String>,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct ImageCapabilityCatalog {
     #[serde(rename = "format_version")]
     _format_version: u32,
@@ -61,7 +54,6 @@ pub struct ImageCapabilityCatalog {
     default_sizes: Vec<String>,
     sizes: Vec<ProviderSizes>,
     options: Vec<ProviderOptions>,
-    sdcpp: SdcppOptions,
 }
 
 /// What a provider and model offer.
@@ -118,23 +110,14 @@ impl ImageCapabilityCatalog {
                     .or_else(|| (!entry.sizes.is_empty()).then(|| entry.sizes.clone()))
             })
             .unwrap_or_else(|| self.default_sizes.clone());
-        let local = provider_kind.eq_ignore_ascii_case(crate::LOCAL_DIFFUSION_PROVIDER_KIND);
         let options = self
             .options
             .iter()
             .find(|entry| listed(&entry.providers, provider_kind));
         ImageCapabilityValues {
             sizes,
-            samplers: if local {
-                self.sdcpp.samplers.clone()
-            } else {
-                Vec::new()
-            },
-            schedulers: if local {
-                self.sdcpp.schedulers.clone()
-            } else {
-                Vec::new()
-            },
+            samplers: Vec::new(),
+            schedulers: Vec::new(),
             negative_prompt: listed(&self.negative_prompt_providers, provider_kind),
             quality: options
                 .map(|entry| entry.quality.clone())
@@ -166,7 +149,6 @@ mod tests {
             catalog.values("openai", Some("some-other")).sizes,
             ["1024x1024"]
         );
-        assert_eq!(catalog.values("sdcpp", None).sizes.len(), 5);
         assert_eq!(catalog.values("unknown", None).sizes, ["1024x1024"]);
     }
 
@@ -178,11 +160,6 @@ mod tests {
         assert_eq!(openai.styles, ["vivid", "natural"]);
         assert!(!openai.negative_prompt);
         assert!(openai.samplers.is_empty());
-        let local = catalog.values("sdcpp", None);
-        assert!(local.negative_prompt);
-        assert!(local.samplers.contains(&"euler_a".to_owned()));
-        assert!(local.schedulers.contains(&"karras".to_owned()));
-        assert!(local.quality.is_empty());
-        assert_eq!(local.max_count, crate::MAX_IMAGE_COUNT);
+        assert_eq!(catalog.values("unknown", None).max_count, crate::MAX_IMAGE_COUNT);
     }
 }

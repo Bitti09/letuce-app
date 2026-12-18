@@ -43,15 +43,12 @@ runs:
         const manifest = fs.readFileSync('Cargo.toml', 'utf8');
         if (!/\[workspace\.package\]\s*\nversion\s*=/.test(manifest)) throw new Error('Workspace version was not found');
         fs.writeFileSync('Cargo.toml', manifest.replace(/(\[workspace\.package\]\s*\nversion\s*=\s*)"[^"]+"/, `$1"${version}"`));
-        const override = {version, bundle: {windows: {wix: {version: version.split('-')[0]}}, macOS: {signingIdentity: '-'}}};
+        const override = {version, bundle: {windows: {wix: {version: version.split('-')[0]}}}};
         if (dev) {
           override.productName = 'lettuceai-dev';
           if (!android) override.identifier = 'dev.lettuceai.app';
           if (!android) {
-            const platform = {macOS: 'macos', Windows: 'windows', Linux: 'linux'}[process.env.RUNNER_OS];
-            const platformPath = `apps/tauri/tauri.${platform}.conf.json`;
-            const platformConfig = fs.existsSync(platformPath) ? JSON.parse(fs.readFileSync(platformPath)) : {};
-            const windows = platformConfig.app?.windows ?? JSON.parse(fs.readFileSync('apps/tauri/tauri.conf.json')).app.windows;
+            const windows = JSON.parse(fs.readFileSync('apps/tauri/tauri.conf.json')).app.windows;
             override.app = {windows: windows.map(window => ({...window, title: 'LettuceAI (Dev)'}))};
           }
         }

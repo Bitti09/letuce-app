@@ -972,37 +972,7 @@ fn plan_legacy_provider_models_in(
             updated_at: TimestampMillis::new(updated_at),
         });
     }
-    let has_llama_models: bool = connection
-        .query_row(
-            "SELECT EXISTS(SELECT 1 FROM models WHERE lower(provider_id)='llamacpp')",
-            [],
-            |row| row.get(0),
-        )
-        .map_err(|_| LegacyDatabasePreflightError::InvalidSchema)?;
-    if has_llama_models {
-        let id = legacy_builtin_llama_account_id();
-        if provider_accounts.iter().any(|provider| provider.id == id) {
-            return Err(provider_malformed("id"));
-        }
-        provider_accounts.push(LegacyProviderAccountCandidate {
-            id,
-            origin: LegacyProviderAccountOrigin::BuiltInLlamaCpp,
-            secret_owner_id: SecretOwnerId::from_uuid(id.as_uuid()),
-            provider_kind: "llamacpp".to_owned(),
-            protocol: ProviderProtocol::LlamaCpp,
-            label: "llama.cpp (Local)".to_owned(),
-            endpoint: None,
-            enabled: true,
-            streaming_enabled: true,
-            allow_invalid_tls: false,
-            default_model: None,
-            config: ProviderConfig::Standard,
-            pending_secrets: Vec::new(),
-            deferred_config_fields: Vec::new(),
-            created_at: TimestampMillis::new(created_at),
-            updated_at: TimestampMillis::new(updated_at),
-        });
-        provider_accounts.sort_by(|left, right| {
+    provider_accounts.sort_by(|left, right| {
             left.provider_kind
                 .to_ascii_lowercase()
                 .cmp(&right.provider_kind.to_ascii_lowercase())
@@ -1013,7 +983,6 @@ fn plan_legacy_provider_models_in(
                 })
                 .then_with(|| left.id.cmp(&right.id))
         });
-    }
     let default_provider_account_id = match default_provider_account_id {
         Some(id) if !provider_accounts.iter().any(|provider| provider.id == id) => {
             skipped.push(lettuce_transfer::LegacyImportSkip {
@@ -1771,10 +1740,7 @@ fn legacy_provider_protocol(provider_kind: &str) -> Option<ProviderProtocol> {
             ProviderProtocol::Gemini
         }
         "ollama" => ProviderProtocol::Ollama,
-        "llamacpp" => ProviderProtocol::LlamaCpp,
-        "stability" | "automatic1111" | "comfyui" | "diffusers" | "sdcpp" => {
-            ProviderProtocol::StableDiffusion
-        }
+        "automatic1111" | "comfyui" => ProviderProtocol::StableDiffusion,
         "chutes" | "openai" | "cerebras" | "openrouter" | "literouter" | "pollinations"
         | "mistral" | "deepseek" | "nanogpt" | "xai" | "zai" | "moonshot" | "featherless"
         | "qwen" | "nvidia" | "anannas" | "groq" | "lmstudio" | "intenserp" | "custom" => {
@@ -3139,7 +3105,7 @@ mod tests {
         connection
             .execute("INSERT INTO settings VALUES (1,NULL,NULL,92,10,10)", [])
             .expect("insert settings");
-        for (ordinal, provider_kind) in ["anthropic", "gemini", "ollama", "sdcpp", "openai"]
+        for (ordinal, provider_kind) in ["anthropic", "gemini", "ollama", "openai"]
             .into_iter()
             .enumerate()
         {
@@ -3154,13 +3120,6 @@ mod tests {
                 )
                 .expect("insert provider");
         }
-        let llama_model_id = ModelProfileId::new();
-        connection
-            .execute(
-                "INSERT INTO models (id,name,provider_id,provider_label,display_name,created_at) VALUES (?1,'local.gguf','llamacpp','llama.cpp (Local)','Local Model',20)",
-                [llama_model_id.to_string()],
-            )
-            .expect("insert llama model");
         drop(connection);
 
         let plan = plan_legacy_provider_models(&path).expect("plan provider protocols");
@@ -3173,15 +3132,6 @@ mod tests {
         assert_eq!(protocol("anthropic"), Some(ProviderProtocol::Anthropic));
         assert_eq!(protocol("gemini"), Some(ProviderProtocol::Gemini));
         assert_eq!(protocol("ollama"), Some(ProviderProtocol::Ollama));
-        assert_eq!(protocol("llamacpp"), Some(ProviderProtocol::LlamaCpp));
-        assert_eq!(
-            plan.model_profiles
-                .iter()
-                .find(|model| model.id == llama_model_id)
-                .map(|model| model.provider_account_id),
-            Some(legacy_builtin_llama_account_id())
-        );
-        assert_eq!(protocol("sdcpp"), Some(ProviderProtocol::StableDiffusion));
         assert_eq!(protocol("openai"), Some(ProviderProtocol::OpenAiCompatible));
         std::fs::remove_file(path).expect("remove legacy database");
     }

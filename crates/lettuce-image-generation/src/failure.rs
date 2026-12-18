@@ -121,7 +121,7 @@ impl ImageError {
     pub fn cancelled() -> Self {
         Self::new(
             ImageFailureKind::Cancelled,
-            crate::sd_runtime::server::GENERATION_CANCELLED_MESSAGE,
+            "Image generation was cancelled.",
         )
     }
 

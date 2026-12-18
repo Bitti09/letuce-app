@@ -16,7 +16,7 @@ impl ApiOperationTransaction<'_, '_> {
             return Err(ModelRepositoryError::AccountMissing);
         }
         if crate::sync_load_provider_account(self.transaction, &account.id.to_string())?.is_none() {
-            if !matches!(account.protocol, ProviderProtocol::LlamaCpp | ProviderProtocol::StableDiffusion) {
+            if !matches!(account.protocol, ProviderProtocol::StableDiffusion) {
                 return Err(ModelRepositoryError::AccountMissing);
             }
             // Another import may have created the managed account since this

@@ -1723,31 +1723,6 @@ fn map_provider_models(
             updated_at: settings.updated_at,
         });
     }
-    let has_llama = model_rows
-        .iter()
-        .any(|row| row.provider_id.eq_ignore_ascii_case("llamacpp"));
-    if has_llama {
-        let id =
-            ProviderAccountId::from_uuid(Uuid::new_v5(&LEGACY_ID_NAMESPACE, b"builtin:llamacpp"));
-        providers.push(LegacyProviderAccountCandidate {
-            id,
-            origin: LegacyProviderAccountOrigin::BuiltInLlamaCpp,
-            secret_owner_id: SecretOwnerId::from_uuid(id.as_uuid()),
-            provider_kind: "llamacpp".into(),
-            protocol: ProviderProtocol::LlamaCpp,
-            label: "llama.cpp (Local)".into(),
-            endpoint: None,
-            enabled: true,
-            streaming_enabled: true,
-            allow_invalid_tls: false,
-            default_model: None,
-            config: ProviderConfig::Standard,
-            pending_secrets: Vec::new(),
-            deferred_config_fields: Vec::new(),
-            created_at: settings.created_at,
-            updated_at: settings.updated_at,
-        });
-    }
     let mut models = Vec::with_capacity(model_rows.len());
     for (index, row) in model_rows.into_iter().enumerate() {
         if crate::legacy_provider_is_ignored(&row.provider_id)
@@ -2194,6 +2169,7 @@ fn map_audio(
 ) -> Result<AudioConfigurationPlan, LegacyBackupConfigurationError> {
     let mut providers = Vec::with_capacity(rows.len());
     let mut source_ids = BTreeMap::new();
+    let mut skipped_source_ids = BTreeSet::new();
     let mut secrets = Vec::new();
     for (index, row) in rows.into_iter().enumerate() {
         report_extra(
@@ -2202,6 +2178,15 @@ fn map_audio(
             &row.extra,
             notices,
         );
+        if row.provider_type.eq_ignore_ascii_case("kokoro") {
+            notices.push(notice(
+                LegacyBackupConversionNoticeKind::Unsupported,
+                LegacyBackupDocumentKind::AudioProviders,
+                format!("[{index}].provider_type"),
+            ));
+            skipped_source_ids.insert(row.id);
+            continue;
+        }
         require_nonblank(&row.id, LegacyBackupDocumentKind::AudioProviders, "id")?;
         require_nonblank(
             &row.label,
@@ -2239,9 +2224,6 @@ fn map_audio(
                 base_url: normalize_option(row.base_url),
                 request_path: normalize_option(row.request_path),
             },
-            "kokoro" => AudioProviderConfig::Kokoro {
-                variant: normalize_option(row.kokoro_variant),
-            },
             _ => {
                 return Err(malformed(
                     LegacyBackupDocumentKind::AudioProviders,
@@ -2261,12 +2243,6 @@ fn map_audio(
             ));
         }
         let api_key = normalize_option(row.api_key);
-        if matches!(config, AudioProviderConfig::Kokoro { .. }) && api_key.is_some() {
-            return Err(malformed(
-                LegacyBackupDocumentKind::AudioProviders,
-                format!("[{index}].api_key"),
-            ));
-        }
         let reference = api_key
             .as_ref()
             .map(|_| deterministic_secret_ref(&format!("audio:{}:api", id)));
@@ -2309,12 +2285,20 @@ fn map_audio(
             &row.extra,
             notices,
         );
-        let provider_id = source_ids.get(&row.provider_id).copied().ok_or_else(|| {
-            orphan(
+        let Some(provider_id) = source_ids.get(&row.provider_id).copied() else {
+            if skipped_source_ids.contains(&row.provider_id) {
+                notices.push(notice(
+                    LegacyBackupConversionNoticeKind::Unsupported,
+                    LegacyBackupDocumentKind::UserVoices,
+                    format!("[{index}].provider_id"),
+                ));
+                continue;
+            }
+            return Err(orphan(
                 LegacyBackupDocumentKind::UserVoices,
                 format!("[{index}].provider_id"),
-            )
-        })?;
+            ));
+        };
         if row.created_at < 0 || row.updated_at < row.created_at {
             return Err(malformed(
                 LegacyBackupDocumentKind::UserVoices,
@@ -3326,10 +3310,7 @@ fn legacy_provider_protocol(kind: &str) -> Option<ProviderProtocol> {
             ProviderProtocol::Gemini
         }
         "ollama" => ProviderProtocol::Ollama,
-        "llamacpp" => ProviderProtocol::LlamaCpp,
-        "stability" | "automatic1111" | "comfyui" | "diffusers" | "sdcpp" => {
-            ProviderProtocol::StableDiffusion
-        }
+        "automatic1111" | "comfyui" => ProviderProtocol::StableDiffusion,
         "chutes" | "openai" | "cerebras" | "openrouter" | "literouter" | "pollinations"
         | "mistral" | "deepseek" | "nanogpt" | "xai" | "zai" | "moonshot" | "featherless"
         | "qwen" | "nvidia" | "anannas" | "groq" | "lmstudio" | "intenserp" | "custom" => {

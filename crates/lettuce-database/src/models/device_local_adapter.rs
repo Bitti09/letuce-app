@@ -459,7 +459,7 @@ mod tests {
 
     #[test]
     fn lora_paths_both_files_have_keep_the_more_recently_updated_row() {
-        use lettuce_image_generation::sd_runtime::lora_library::{
+        use lettuce_image_generation::lora_library::{
             LoraArchitectureSource, LoraKeywordSource, LoraLibraryRepository, LoraRecord,
         };
         let root = std::env::temp_dir().join(format!("device-loras-{}", OperationId::new()));

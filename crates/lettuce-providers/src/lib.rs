@@ -44,8 +44,6 @@ pub struct RemoteProviders<S: ?Sized> {
     runtime: Arc<dyn InferenceRuntimePort>,
     replay_artifacts: Option<Arc<dyn ProviderReplayArtifactPort>>,
     gemini_cache: providers::gemini_cache::GeminiCache,
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    local_llama: Option<LocalLlama>,
     media: Option<Arc<dyn ProviderMediaSource>>,
 }
 
@@ -231,8 +229,6 @@ impl<S: SecretStore + ?Sized> RemoteProviders<S> {
             runtime,
             replay_artifacts,
             gemini_cache: providers::gemini_cache::GeminiCache::default(),
-            #[cfg(not(any(target_os = "android", target_os = "ios")))]
-            local_llama: None,
             media: None,
         }
     }
@@ -244,13 +240,6 @@ impl<S: SecretStore + ?Sized> RemoteProviders<S> {
         self
     }
 
-    /// Runs llama.cpp models on the embedded runtime.
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    #[must_use]
-    pub fn with_local_llama(mut self, local_llama: LocalLlama) -> Self {
-        self.local_llama = Some(local_llama);
-        self
-    }
 }
 
 #[async_trait]
@@ -301,15 +290,6 @@ impl<S: SecretStore + ?Sized> InferencePort for RemoteProviders<S> {
             ProviderProtocol::Ollama if kind.eq_ignore_ascii_case("ollama") => {
                 providers::ollama::run(&*self.secret_store, &self.network, &*self.runtime, self.media.clone(), request).await
             }
-            #[cfg(not(any(target_os = "android", target_os = "ios")))]
-            ProviderProtocol::LlamaCpp => match &self.local_llama {
-                Some(local_llama) => {
-                    providers::llama_cpp::run(local_llama, self.media.clone(), &*self.runtime, request).await
-                }
-                None => return Err(PortError::Rejected),
-            },
-            #[cfg(any(target_os = "android", target_os = "ios"))]
-            ProviderProtocol::LlamaCpp => return Err(PortError::Rejected),
             ProviderProtocol::Ollama | ProviderProtocol::StableDiffusion => {
                 return Err(PortError::Rejected);
             }
@@ -756,7 +736,6 @@ mod integration_tests {
                 api_key_ref,
                 secret_headers: Vec::new(),
                 warnings: Vec::<ChatProfileWarning>::new(),
-                llama_cpp: None,
             },
             tool_policy: ToolPolicy::Disabled,
             output_policy: OutputPolicy::Plain,
@@ -3388,7 +3367,6 @@ mod integration_tests {
             ("anthropic", ProviderProtocol::Gemini),
             ("gemini", ProviderProtocol::Ollama),
             ("ollama", ProviderProtocol::OpenAiCompatible),
-            ("openai", ProviderProtocol::LlamaCpp),
             ("stability", ProviderProtocol::StableDiffusion),
         ] {
             let mut inference = request(profile(

@@ -3,7 +3,6 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
 mod capabilities;
-mod llama_resolution;
 mod local_provider;
 mod local_runtime;
 mod model_paths;
@@ -11,7 +10,6 @@ mod parameters;
 mod resolution;
 
 pub use capabilities::*;
-pub use llama_resolution::*;
 pub use local_provider::*;
 pub use local_runtime::*;
 pub use model_paths::*;
@@ -39,7 +37,6 @@ pub enum ProviderProtocol {
     Anthropic,
     Gemini,
     Ollama,
-    LlamaCpp,
     StableDiffusion,
 }
 

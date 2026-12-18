@@ -27,7 +27,6 @@ pub enum AudioProviderKind {
     OpenRouterTts,
     NanoGptTts,
     GeminiAudio,
-    Kokoro,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -56,9 +55,6 @@ pub enum AudioProviderConfig {
     GeminiAudio {
         provider_account_id: ProviderAccountId,
     },
-    Kokoro {
-        variant: Option<String>,
-    },
 }
 
 impl AudioProviderConfig {
@@ -73,7 +69,6 @@ impl AudioProviderConfig {
             Self::OpenRouter { .. } => AudioProviderKind::OpenRouterTts,
             Self::NanoGpt { .. } => AudioProviderKind::NanoGptTts,
             Self::GeminiAudio { .. } => AudioProviderKind::GeminiAudio,
-            Self::Kokoro { .. } => AudioProviderKind::Kokoro,
         }
     }
 
@@ -113,7 +108,6 @@ impl AudioProviderConfig {
                 validate_optional(base_url)?;
                 validate_optional(request_path)
             }
-            Self::Kokoro { variant } => validate_optional(variant),
             Self::Elevenlabs
             | Self::FishTts
             | Self::OpenRouter { .. }
@@ -143,8 +137,7 @@ impl AudioProvider {
         if self.created_at > self.updated_at
             || (matches!(
                 self.config.provider_kind(),
-                AudioProviderKind::Kokoro
-                    | AudioProviderKind::OpenRouterTts
+                AudioProviderKind::OpenRouterTts
                     | AudioProviderKind::NanoGptTts
                     | AudioProviderKind::GeminiAudio
             ) && self.api_key_ref.is_some())
@@ -301,8 +294,7 @@ impl SynthesisRequest {
             }
         })?;
         let credential_valid = match self.provider.config.provider_kind() {
-            AudioProviderKind::Kokoro
-            | AudioProviderKind::OpenRouterTts
+            AudioProviderKind::OpenRouterTts
             | AudioProviderKind::NanoGptTts
             | AudioProviderKind::GeminiAudio => self.provider.api_key_ref.is_none(),
             AudioProviderKind::FishSpeech => true,
@@ -561,14 +553,6 @@ pub enum TtsRuntimeError {
     VoiceRequired,
     #[error("TTS runtime failed: {reason}")]
     Failed { reason: &'static str },
-    #[error("the local speech model is not installed")]
-    ModelMissing,
-    #[error("the local speech voice is not installed")]
-    VoiceMissing,
-    #[error("the eSpeak NG runtime is not installed")]
-    EspeakMissing,
-    #[error("the ONNX Runtime is unavailable")]
-    OnnxMissing,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -651,9 +635,6 @@ mod tests {
                 base_url: Some("https://audio.example".into()),
                 request_path: Some("/v1/audio/speech".into()),
             },
-            AudioProviderConfig::Kokoro {
-                variant: Some("model-quantized".into()),
-            },
         ];
         let kinds = configs.map(|config| config.provider_kind());
         assert_eq!(
@@ -664,7 +645,6 @@ mod tests {
                 AudioProviderKind::FishTts,
                 AudioProviderKind::FishSpeech,
                 AudioProviderKind::OpenAiTts,
-                AudioProviderKind::Kokoro,
             ]
         );
     }
@@ -686,14 +666,6 @@ mod tests {
             updated_at: TimestampMillis::new(1),
         };
         assert_eq!(voice.validate(), Ok(()));
-    }
-
-    #[test]
-    fn local_provider_rejects_secret_reference() {
-        assert!(matches!(
-            provider(AudioProviderConfig::Kokoro { variant: None }).validate(),
-            Err(TtsConfigurationError::InvalidData { .. })
-        ));
     }
 
     #[test]

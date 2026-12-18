@@ -1,4 +1,3 @@
-use std::sync::Arc;
 
 use async_trait::async_trait;
 use lettuce_conversations::InferenceUsage;
@@ -7,17 +6,6 @@ use lettuce_models::{ProviderAccount, StableDiffusionLora, StableDiffusionSettin
 use lettuce_types::{JobId, ModelProfileId};
 
 use crate::failure::ImageError;
-use crate::sd_runtime::output::GenerationProgressSink;
-
-/// Where a local generation reports its progress while it runs.
-#[derive(Clone)]
-pub struct ProgressHandle(pub Arc<dyn GenerationProgressSink>);
-
-impl std::fmt::Debug for ProgressHandle {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("ProgressHandle")
-    }
-}
 
 /// An image the provider receives, already read from the media store.
 #[derive(Clone, PartialEq, Eq)]
@@ -36,8 +24,8 @@ impl std::fmt::Debug for ImageInput {
     }
 }
 
-/// Everything a provider or the local runtime needs for one generation. The
-/// prompt is already composed and the LoRAs already merged.
+/// Everything a provider needs for one generation. The prompt is already
+/// composed and the LoRAs already merged.
 #[derive(Debug, Clone)]
 pub struct ProviderImageRequest {
     pub job_id: JobId,
@@ -56,7 +44,6 @@ pub struct ProviderImageRequest {
     pub count: u32,
     pub text_output: bool,
     pub cancellation: CancellationToken,
-    pub progress: Option<ProgressHandle>,
 }
 
 /// One image a provider returned. Remote URLs are fetched by the adapter so

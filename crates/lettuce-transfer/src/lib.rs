@@ -434,6 +434,10 @@ pub enum LegacyImportSkipReason {
 
 pub fn legacy_provider_is_ignored(kind: &str) -> bool {
     kind.eq_ignore_ascii_case("lettuce-engine")
+        || kind.eq_ignore_ascii_case("llamacpp")
+        || kind.eq_ignore_ascii_case("sdcpp")
+        || kind.eq_ignore_ascii_case("diffusers")
+        || kind.eq_ignore_ascii_case("stability")
 }
 
 pub fn legacy_value_skip(

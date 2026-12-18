@@ -88,7 +88,6 @@ pub struct JobSubjectDto {
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum JobSubjectDetail {
-    WhisperModelInstall { model_id: String, filename: String },
     LorebookDraft {
         lorebook: Option<HistoricalSourceView>,
         prompt: HistoricalSourceView,
@@ -113,34 +112,6 @@ pub enum JobSubjectDetail {
     ModelsFolderMove {
         from: String,
         to: String,
-    },
-    ImageBundle {
-        bundle_id: String,
-        display_name: String,
-    },
-    SdRuntimeInstall {
-        release: String,
-        asset: String,
-        backend: String,
-    },
-    SdUpscalerInstall {
-        filename: String,
-    },
-    SdModelInstall {
-        profile_id: String,
-        variant_id: String,
-        runtime_release: String,
-        runtime_asset: String,
-        display_name: String,
-    },
-    SdLoraInstall {
-        #[cfg_attr(feature = "specta", specta(type = specta_typescript::Number))]
-        model_id: u64,
-        #[cfg_attr(feature = "specta", specta(type = specta_typescript::Number))]
-        version_id: u64,
-        #[cfg_attr(feature = "specta", specta(type = specta_typescript::Number))]
-        file_id: u64,
-        filename: String,
     },
 }
 
@@ -252,7 +223,6 @@ pub struct JobFailureDto {
     /// The optional model whose absence failed the job.
     pub model: Option<crate::RequiredModel>,
     /// Why Hugging Face refused a download.
-    pub hugging_face: Option<crate::HfFailure>,
     /// Why an Ollama pull failed.
     pub ollama: Option<crate::OllamaFailure>,
     /// Why an image job failed.
@@ -353,22 +323,6 @@ pub enum JobResultDto {
         images: Vec<crate::GeneratedImage>,
         rejected_outputs: u32,
     },
-    ImageUpscaled {
-        upscaled: crate::ImageUpscaled,
-    },
-    LoraDiscovered {
-        discovered: crate::LoraDiscovered,
-    },
-    Runnability {
-        verdict: Box<crate::SdRunnability>,
-    },
-    /// What an image bundle install ended in.
-    ImageBundle {
-        bundle_id: String,
-        state: crate::ImageBundleState,
-        model_id: Option<String>,
-        setup_error: Option<String>,
-    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -445,16 +399,6 @@ pub struct JobAccepted {
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum JobEvent {
-    ModelLoading {
-        stage: crate::ModelLoadStage,
-        status: crate::ModelLoadStatus,
-        percent: u8,
-        model_name: String,
-        gpus: Option<Vec<crate::ModelLoadGpuProgress>>,
-    },
-    Notice {
-        code: crate::RuntimeNoticeCode,
-    },
     Throughput {
         #[cfg_attr(feature = "specta", specta(type = specta_typescript::Number))]
         tokens: u64,
@@ -466,10 +410,6 @@ pub enum JobEvent {
     TextDelta {
         text: Option<String>,
         reasoning: Option<String>,
-    },
-    /// A running local image generation's progress.
-    ImageProgress {
-        progress: crate::ImageProgress,
     },
     Completed {
         job: JobView,

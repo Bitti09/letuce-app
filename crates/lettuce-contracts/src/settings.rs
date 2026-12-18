@@ -765,7 +765,6 @@ pub struct SettingsDeviceView {
     pub embedding_max_tokens: Option<u16>,
     pub embedding_keep_model_loaded: bool,
     pub thymos_keep_model_loaded: bool,
-    pub kokoro_keep_model_loaded: bool,
     pub llm_models_dir: Option<String>,
     pub dictation_model_id: Option<String>,
     pub dictation_provider_account_id: Option<String>,
@@ -855,5 +854,4 @@ impl<T: Serialize> Serialize for SettingsCommandInput<T> {
 pub enum SettingsOnnxModel {
     Eidos,
     Thymos,
-    Kokoro,
 }

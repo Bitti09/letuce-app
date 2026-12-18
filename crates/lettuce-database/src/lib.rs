@@ -1372,7 +1372,6 @@ fn provider_protocol_name(value: ProviderProtocol) -> &'static str {
         ProviderProtocol::Anthropic => "anthropic",
         ProviderProtocol::Gemini => "gemini",
         ProviderProtocol::Ollama => "ollama",
-        ProviderProtocol::LlamaCpp => "llama_cpp",
         ProviderProtocol::StableDiffusion => "stable_diffusion",
     }
 }
@@ -1383,7 +1382,6 @@ fn parse_provider_protocol(value: &str) -> rusqlite::Result<ProviderProtocol> {
         "anthropic" => Ok(ProviderProtocol::Anthropic),
         "gemini" => Ok(ProviderProtocol::Gemini),
         "ollama" => Ok(ProviderProtocol::Ollama),
-        "llama_cpp" => Ok(ProviderProtocol::LlamaCpp),
         "stable_diffusion" => Ok(ProviderProtocol::StableDiffusion),
         _ => Err(rusqlite::Error::InvalidQuery),
     }
@@ -1959,10 +1957,7 @@ fn runs_locally(connection: &Connection, profile: &ModelProfile) -> Result<bool,
     Ok(
         sync_load_provider_account(connection, &profile.provider_account_id.to_string())?
             .is_some_and(|account| {
-                matches!(
-                    account.protocol,
-                    ProviderProtocol::LlamaCpp | ProviderProtocol::StableDiffusion
-                )
+                matches!(account.protocol, ProviderProtocol::StableDiffusion)
             }),
     )
 }
@@ -3347,67 +3342,6 @@ mod tests {
                 newer.display_name
             );
         }
-    }
-
-    #[test]
-    fn draft_model_paths_stay_on_their_device_while_the_profile_syncs() {
-        let a = Database::open_in_memory().expect("a");
-        let b = Database::open_in_memory().expect("b");
-        let account = ProviderAccountRepository::upsert(
-            &a,
-            ProviderAccount {
-                provider_kind: "llamacpp".into(),
-                protocol: ProviderProtocol::LlamaCpp,
-                label: "Local".into(),
-                endpoint: None,
-                allow_invalid_tls: false,
-                api_key_ref: None,
-                secret_headers: Vec::new(),
-                config: ProviderConfig::Standard,
-                ..provider()
-            },
-            None,
-        )
-        .expect("account");
-        let mut local = profile(account.id);
-        local.external_model_id = "/home/a/models/mira-8b.gguf".into();
-        let llama = &mut local.config.llama_cpp;
-        llama.mtp_model_path = Some("/home/a/models/mtp-mira-8b.gguf".into());
-        llama.dflash_enabled = Some(true);
-        llama.dflash_model_path = Some("/home/a/models/mira-8b-dflash.gguf".into());
-        let on_a = ModelProfileRepository::upsert(&a, local, None).expect("model on a");
-
-        sync_to(&a, &b, 100);
-        let on_b = ModelProfileRepository::get(&b, on_a.id)
-            .expect("b model")
-            .expect("present");
-        assert_eq!(on_b.config.llama_cpp.dflash_model_path, None);
-        assert_eq!(on_b.config.llama_cpp.mtp_model_path, None);
-        assert_eq!(on_b.config.llama_cpp.dflash_enabled, Some(true));
-
-        let edited = ModelProfileRepository::upsert(
-            &b,
-            ModelProfile {
-                display_name: "Edited on b".into(),
-                updated_at: TimestampMillis::new(120),
-                ..on_b.clone()
-            },
-            Some(on_b.revision),
-        )
-        .expect("edit on b");
-        sync_to(&b, &a, 130);
-        let after = ModelProfileRepository::get(&a, on_a.id)
-            .expect("a model")
-            .expect("present");
-        assert_eq!(after.display_name, edited.display_name);
-        assert_eq!(
-            after.config.llama_cpp.dflash_model_path,
-            on_a.config.llama_cpp.dflash_model_path
-        );
-        assert_eq!(
-            after.config.llama_cpp.mtp_model_path,
-            on_a.config.llama_cpp.mtp_model_path
-        );
     }
 
     #[test]

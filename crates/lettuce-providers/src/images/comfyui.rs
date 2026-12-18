@@ -5,7 +5,7 @@
 use std::time::Duration;
 
 use base64::Engine as _;
-use lettuce_image_generation::{ProviderImageRequest, sd_runtime::payload::parse_size_dimensions};
+use lettuce_image_generation::{ProviderImageRequest, parse_size_dimensions};
 use lettuce_models::ProviderConfig;
 use lettuce_network::{BulkHttpClient, JsonAuth, JsonQueryParameter, MultipartField};
 use lettuce_settings::SecretValue;

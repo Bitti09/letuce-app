@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{AssetRef, LoraKeywordDiscovery};
 
 /// What an avatar image prompt is for.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -77,24 +76,4 @@ pub struct ImageDesignReferenceRequest {
     pub avatar: Option<String>,
     pub references: Vec<String>,
     pub client_operation_id: String,
-}
-
-/// What a finished LoRA discovery job found.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "specta", derive(specta::Type))]
-#[serde(deny_unknown_fields)]
-pub struct LoraDiscovered {
-    pub discovery: LoraKeywordDiscovery,
-}
-
-/// The upscaled image and the playground entry that records it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "specta", derive(specta::Type))]
-#[serde(deny_unknown_fields)]
-pub struct ImageUpscaled {
-    pub asset: AssetRef,
-    pub mime_type: String,
-    pub width: Option<u32>,
-    pub height: Option<u32>,
-    pub history_id: Option<String>,
 }

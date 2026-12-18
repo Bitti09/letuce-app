@@ -1,11 +1,8 @@
 use lettuce_models::{
-    CapabilityStatus, ModelProfile, ProviderAccount, ProviderProtocol, StableDiffusionSettings,
+    CapabilityStatus, ModelProfile, ProviderAccount, StableDiffusionSettings,
     validate_provider_connection,
 };
 use lettuce_types::{ModelProfileId, ProviderAccountId, Revision};
-
-/// The provider kind of the embedded stable-diffusion.cpp runtime.
-pub use lettuce_models::LOCAL_DIFFUSION_PROVIDER_KIND;
 
 /// A model that can generate images, with its account, checked when a
 /// generation runs.
@@ -26,16 +23,6 @@ impl ResolvedImageProfile {
     #[must_use]
     pub const fn provider_account_id(&self) -> ProviderAccountId {
         self.account.id
-    }
-
-    /// Whether the model runs on this device's stable-diffusion.cpp runtime.
-    #[must_use]
-    pub fn is_local_diffusion(&self) -> bool {
-        self.account.protocol == ProviderProtocol::StableDiffusion
-            && self
-                .account
-                .provider_kind
-                .eq_ignore_ascii_case(LOCAL_DIFFUSION_PROVIDER_KIND)
     }
 }
 

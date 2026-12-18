@@ -1,4 +1,4 @@
-use lettuce_image_generation::sd_runtime::lora_library::{
+use lettuce_image_generation::lora_library::{
     LoraArchitectureSource, LoraKeywordSource, LoraLibraryRepository, LoraLibraryRepositoryError,
     LoraRecord,
 };
@@ -49,7 +49,7 @@ fn from_row(row: &Row<'_>) -> rusqlite::Result<Result<LoraRecord, LoraLibraryRep
             bytes_on_disk: row.get::<_, i64>(2).map_err(storage)?.max(0).unsigned_abs(),
             modified_at: row.get::<_, i64>(3).map_err(storage)?.max(0).unsigned_abs(),
             sha256: row.get(4).map_err(storage)?,
-            keywords: lettuce_image_generation::sd_runtime::lora_library::normalize_lora_keywords(
+            keywords: lettuce_image_generation::lora_library::normalize_lora_keywords(
                 serde_json::from_str::<Vec<String>>(&keywords).map_err(|error| {
                     tracing::warn!(%error, "from row failed");
                     LoraLibraryRepositoryError::InvalidData {

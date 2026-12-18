@@ -18,16 +18,6 @@ pub struct TtsCatalogVoice {
 
 #[must_use]
 pub fn tts_catalog_models(provider_kind: AudioProviderKind) -> Vec<TtsCatalogModel> {
-    if provider_kind == AudioProviderKind::Kokoro {
-        return lettuce_model_hub::kokoro_supported_model_variants()
-            .into_iter()
-            .map(|variant| TtsCatalogModel {
-                id: variant.id,
-                name: variant.label,
-                provider_kind,
-            })
-            .collect();
-    }
     let values: &[(&str, &str)] = match provider_kind {
         AudioProviderKind::GeminiTts => &[
             ("gemini-2.5-flash-tts", "Gemini 2.5 Flash TTS"),
@@ -59,7 +49,6 @@ pub fn tts_catalog_models(provider_kind: AudioProviderKind) -> Vec<TtsCatalogMod
         AudioProviderKind::OpenRouterTts
         | AudioProviderKind::NanoGptTts
         | AudioProviderKind::GeminiAudio => &[],
-        AudioProviderKind::Kokoro => unreachable!(),
     };
     values
         .iter()
@@ -138,18 +127,12 @@ mod tests {
             AudioProviderKind::FishTts,
             AudioProviderKind::FishSpeech,
             AudioProviderKind::OpenAiTts,
-            AudioProviderKind::Kokoro,
         ];
         let counts: Vec<_> = kinds
             .into_iter()
             .map(|kind| tts_catalog_models(kind).len())
             .collect();
-        let kokoro_count = if cfg!(any(target_os = "android", target_os = "ios")) {
-            1
-        } else {
-            3
-        };
-        assert_eq!(counts, [3, 8, 2, 1, 3, kokoro_count]);
+        assert_eq!(counts, [3, 8, 2, 1, 3]);
         assert_eq!(
             tts_voice_design_models(AudioProviderKind::Elevenlabs)
                 .iter()

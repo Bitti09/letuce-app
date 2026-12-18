@@ -38,7 +38,6 @@ fn kind_name(kind: AudioProviderKind) -> &'static str {
         AudioProviderKind::OpenRouterTts => "openrouter_tts",
         AudioProviderKind::NanoGptTts => "nanogpt_tts",
         AudioProviderKind::GeminiAudio => "gemini_audio",
-        AudioProviderKind::Kokoro => "kokoro",
     }
 }
 

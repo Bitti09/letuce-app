@@ -36,7 +36,7 @@ pub fn relocate_profile_paths(
     };
     if matches!(
         protocol,
-        ProviderProtocol::LlamaCpp | ProviderProtocol::StableDiffusion
+        ProviderProtocol::StableDiffusion
     ) {
         apply(&mut profile.external_model_id);
     }
@@ -93,12 +93,14 @@ mod tests {
             display_name: "Local".into(),
             kind: crate::ModelKind::Chat,
             config: crate::ModelProfileConfig {
-                llama_cpp: crate::LlamaCppSettings {
-                    mtp_model_path: Some("/models/mtp-m.gguf".into()),
-                    dflash_model_path: Some("/models/m-dflash.gguf".into()),
-                    ..crate::LlamaCppSettings::default()
+                llama_cpp: Default::default(),
+                stable_diffusion: crate::StableDiffusionSettings {
+                    cpp: crate::StableDiffusionCppBinding {
+                        vae_path: Some("/models/vae.gguf".into()),
+                        ..Default::default()
+                    },
+                    ..Default::default()
                 },
-                stable_diffusion: Default::default(),
                 feature_parameters: Default::default(),
                 chat_parameters: Default::default(),
                 capabilities: crate::ModelCapabilities::unknown(crate::CapabilityEvidence {
@@ -111,17 +113,15 @@ mod tests {
             created_at: lettuce_types::TimestampMillis::new(1),
             updated_at: lettuce_types::TimestampMillis::new(1),
         };
-        let moved = relocate_profile_paths(&mut profile, ProviderProtocol::LlamaCpp, &|path| {
+        let moved = relocate_profile_paths(&mut profile, ProviderProtocol::StableDiffusion, &|path| {
             path.strip_prefix("/models/")
                 .map(|rest| format!("/new/{rest}"))
         });
         assert!(moved);
-        let llama = &profile.config.llama_cpp;
         assert_eq!(profile.external_model_id, "/new/m.gguf");
-        assert_eq!(llama.mtp_model_path.as_deref(), Some("/new/mtp-m.gguf"));
         assert_eq!(
-            llama.dflash_model_path.as_deref(),
-            Some("/new/m-dflash.gguf")
+            profile.config.stable_diffusion.cpp.vae_path.as_deref(),
+            Some("/new/vae.gguf")
         );
     }
 

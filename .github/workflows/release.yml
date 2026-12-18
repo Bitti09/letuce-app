@@ -15,22 +15,10 @@ on:
         description: Stable version, e.g. 3.0.0. Blank uses the source version; dev versions are automatic.
         type: string
         default: ''
-      cuda:
-        description: Include NVIDIA CUDA builds for Windows and Linux.
-        type: boolean
-        default: true
-      cuda_only:
-        description: Build only Windows and Linux CUDA packages, without publishing.
-        type: boolean
-        default: false
       publish:
         description: Create a GitHub release after all builds succeed. Leave off to keep only Actions artifacts.
         type: boolean
         default: false
-      aur:
-        description: Update stable or dev AUR packages after publishing the GitHub release.
-        type: boolean
-        default: true
       previous_tag:
         description: Optional ancestor tag to start the commit list from.
         type: string
@@ -66,22 +54,14 @@ jobs:
         env:
           CHANNEL: ${{ inputs.channel || 'stable' }}
           RELEASE_VERSION: ${{ inputs.version }}
-          INCLUDE_CUDA: ${{ github.event_name == 'push' || inputs.cuda }}
-          CUDA_ONLY: ${{ inputs.cuda_only }}
           PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
-          PUBLISH_AUR: ${{ github.event_name == 'push' || inputs.aur }}
           PREVIOUS_TAG: ${{ inputs.previous_tag }}
           ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
-          AUR_PACKAGER_NAME: ${{ secrets.AUR_PACKAGER_NAME }}
-          AUR_PACKAGER_EMAIL: ${{ secrets.AUR_PACKAGER_EMAIL }}
-          AUR_SSH_KNOWN_HOSTS: ${{ vars.AUR_SSH_KNOWN_HOSTS }}
         with:
           script: |
             const fs = require('node:fs');
-            const cudaOnly = context.eventName === 'workflow_dispatch' && process.env.CUDA_ONLY === 'true';
             const { execFileSync } = require('node:child_process');
             const git = (...args) => execFileSync('git', args, {encoding: 'utf8', maxBuffer: 32 * 1024 * 1024}).trim();
             const sourceVersion = JSON.parse(fs.readFileSync('apps/tauri/tauri.conf.json')).version;
@@ -99,10 +79,8 @@ jobs:
             }
             const rustVersion = fs.readFileSync('Cargo.toml', 'utf8').match(/\[workspace\.package\]\s*\nversion\s*=\s*"([^"]+)"/);
             if (rustVersion?.[1] !== sourceVersion) throw new Error('Cargo workspace version differs from the app version');
-            if (!cudaOnly) {
-              for (const name of ['ANDROID_KEY_BASE64', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD']) {
-                if (!process.env[name]) throw new Error(`Missing Android signing secret: ${name}`);
-              }
+            for (const name of ['ANDROID_KEY_BASE64', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD']) {
+              if (!process.env[name]) throw new Error(`Missing Android signing secret: ${name}`);
             }
             const sha = git('rev-parse', 'HEAD');
             const tagged = context.eventName === 'push';
@@ -116,12 +94,6 @@ jobs:
             if (tagged && context.ref !== `refs/tags/v${version}`) throw new Error('Release tags must have the form v<version>');
             const tag = dev ? `dev-${context.runNumber}-${sha.slice(0, 7)}` : `v${version}`;
             const publish = process.env.PUBLISH === 'true';
-            if (cudaOnly && publish) throw new Error('CUDA-only builds require publish=false');
-            if (publish && process.env.PUBLISH_AUR === 'true' && (dev || !prerelease)) {
-              for (const name of ['AUR_SSH_PRIVATE_KEY', 'AUR_PACKAGER_NAME', 'AUR_PACKAGER_EMAIL', 'AUR_SSH_KNOWN_HOSTS']) {
-                if (!process.env[name]) throw new Error(`Missing AUR setting: ${name}; configure it or turn off the aur checkbox`);
-              }
-            }
             const releases = await github.paginate(github.rest.repos.listReleases, {...context.repo, per_page: 100});
             const existing = releases.find(item => item.tag_name === tag);
             if (publish && existing && (!existing.draft || existing.target_commitish !== sha)) {
@@ -154,31 +126,19 @@ jobs:
               : 'First release in this channel; the complete commit history is included.', '',
               `${commits.length} commits, including merge commits.`, '', ...commits,
               ...(commits.length ? [] : ['No new commits since the previous release.'])].join('\n') + '\n';
-            const cuda = process.env.INCLUDE_CUDA === 'true' || cudaOnly;
             const matrix = [
-              {id: 'linux-x64', runner: 'ubuntu-24.04', target: 'x86_64-unknown-linux-gnu', features: 'vulkan', bundles: 'deb,appimage'},
-              {id: 'windows-x64', runner: 'windows-2022', target: 'x86_64-pc-windows-msvc', features: 'vulkan', bundles: 'nsis,msi'},
-              {id: 'macos-arm64', runner: 'macos-26', target: 'aarch64-apple-darwin', features: 'metal', bundles: 'app,dmg'},
-              {id: 'macos-x64', runner: 'macos-26-intel', target: 'x86_64-apple-darwin', features: 'metal', bundles: 'app,dmg'},
-              ...(cuda ? [
-                {id: 'linux-x64-cuda', runner: 'ubuntu-24.04', target: 'x86_64-unknown-linux-gnu', features: 'cuda', bundles: 'deb,appimage'},
-                {id: 'windows-x64-cuda', runner: 'windows-2022', target: 'x86_64-pc-windows-msvc', features: 'cuda', bundles: 'nsis,msi'},
-              ] : []),
-            ].filter(item => !cudaOnly || item.features === 'cuda');
+              {id: 'windows-x64', runner: 'windows-2022', target: 'x86_64-pc-windows-msvc', bundles: 'nsis,msi'},
+            ];
             const androidCode = Math.floor(Date.now() / 1000);
             if (androidCode > 2100000000) throw new Error('Android versionCode exceeds the Play Store limit');
             const meta = {sha, version, source_version: sourceVersion, tag, dev, prerelease, previous, commits: commits.length,
               identifier: dev ? 'dev.lettuceai.app' : 'com.lettuceai.app',
               title: dev ? `LettuceAI Dev ${version}` : `LettuceAI ${version}`,
-              targets: [...matrix.map(item => item.id), ...(cudaOnly ? [] : ['android'])], android_code: androidCode,
+              targets: [...matrix.map(item => item.id), 'android'], android_code: androidCode,
               run_url: `${repoUrl}/actions/runs/${context.runId}`};
             let notes = `Built from [\`${sha.slice(0, 7)}\`](${repoUrl}/commit/${sha}). [Build run](${meta.run_url}).\n\n`;
-            notes += cudaOnly ? 'Windows and Linux NVIDIA CUDA packages are attached.\n\n'
-              : 'Android, Windows, Linux, and macOS packages are attached. Standard desktop packages use Vulkan (Windows/Linux) or Metal (macOS).\n\n';
-            notes += 'Linux `.tar.gz` archives include the unpacked AppImage contents: extract the archive and run `./AppRun`. No installation or FUSE is required; the Ubuntu 24.04 build compatibility requirements still apply.\n\n';
-            if (cuda) notes += 'Files with `cuda` in the name are NVIDIA CUDA builds.\n\n';
-            notes += cudaOnly ? 'Windows installers are not code-signed.\n\n'
-              : 'Android packages are release-signed. macOS packages are ad-hoc signed and not notarized. Windows installers are not code-signed.\n\n';
+            notes += 'Android and Windows packages are attached.\n\n';
+            notes += 'Android packages are release-signed. Windows installers are not code-signed.\n\n';
             if (dev) notes += 'This dev build uses `dev.lettuceai.app` and installs separately from stable LettuceAI.\n\n';
             notes += Buffer.byteLength(notes + changes, 'utf8') <= 120000 ? changes
               : `## Changes\n\nThe complete list of ${commits.length} commits exceeds GitHub’s release description limit. Every commit is listed in [CHANGES.md](${repoUrl}/releases/download/${encodeURIComponent(tag)}/CHANGES.md).\n`;
@@ -188,7 +148,7 @@ jobs:
             fs.writeFileSync('.release/NOTES.md', notes);
             for (const [key, value] of Object.entries({sha, version, dev, matrix: JSON.stringify({include: matrix}), android_code: androidCode, publish})) core.setOutput(key, value);
             const distribution = publish ? 'A GitHub release will be published after all builds succeed.'
-              : 'Builds will remain in Actions artifacts for 30 days. GitHub release and AUR publication are disabled.';
+              : 'Builds will remain in Actions artifacts for 30 days. GitHub release publication is disabled.';
             await core.summary.addHeading(meta.title).addRaw(`Commit: ${sha}\n\n${commits.length} commits · ${meta.targets.length} build targets\n\n${distribution}`).write();
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -205,7 +165,7 @@ jobs:
     uses: ./.github/workflows/build-desktop.yml
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     with:
       source_sha: ${{ needs.prepare.outputs.sha }}
@@ -214,13 +174,11 @@ jobs:
       build_id: ${{ matrix.id }}
       runner: ${{ matrix.runner }}
       target: ${{ matrix.target }}
-      features: ${{ matrix.features }}
       bundles: ${{ matrix.bundles }}
 
   android:
     name: Build signed Android packages
     needs: prepare
-    if: inputs.cuda_only != true
     uses: ./.github/workflows/build-android.yml
     with:
       source_sha: ${{ needs.prepare.outputs.sha }}
@@ -311,13 +269,3 @@ jobs:
             }
             await github.rest.repos.updateRelease({...context.repo, release_id: release.id, draft: false, prerelease: meta.prerelease, make_latest: meta.prerelease ? 'false' : 'legacy'});
             await core.summary.addLink('Published release', release.html_url).write();
-
-  aur:
-    name: Publish stable or dev AUR packages
-    needs: [prepare, publish]
-    if: needs.prepare.outputs.publish == 'true' && (github.event_name == 'push' || inputs.aur) && (needs.prepare.outputs.dev == 'true' || !contains(needs.prepare.outputs.version, '-'))
-    uses: ./.github/workflows/publish-aur.yml
-    with:
-      release_tag: ${{ needs.publish.outputs.tag }}
-      publish: true
-    secrets: inherit

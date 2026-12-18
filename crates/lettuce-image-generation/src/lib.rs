@@ -1,27 +1,24 @@
-//! Remote and local image generation, Stable Diffusion, LoRAs, and upscale.
+//! Remote image generation: requests, profiles, prompts and provider ports.
 
 #![deny(unsafe_op_in_unsafe_fn)]
 
 mod capabilities;
-mod catalog;
-mod civitai;
 mod failure;
-mod hf_bundle;
+mod helpers;
 mod input_images;
+pub mod lora_library;
 mod media;
 mod playground;
 mod port;
 mod profile;
 mod prompt;
 mod request;
-pub mod sd_runtime;
 
 pub use capabilities::*;
-pub use catalog::*;
-pub use civitai::*;
 pub use failure::*;
-pub use hf_bundle::*;
+pub use helpers::*;
 pub use input_images::*;
+pub use lora_library::*;
 pub use media::*;
 pub use playground::*;
 pub use port::*;

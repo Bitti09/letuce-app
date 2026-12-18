@@ -32,9 +32,6 @@ required-features = ["bindings"]
 default = []
 bindings = []
 custom-protocol = ["tauri/custom-protocol"]
-vulkan = ["lettuce-app/llama-vulkan", "lettuce-app/asr-vulkan"]
-cuda = ["lettuce-app/llama-cuda", "lettuce-app/asr-cuda"]
-metal = ["lettuce-app/llama-metal", "lettuce-app/asr-metal"]
 
 [dependencies]
 async-trait.workspace = true

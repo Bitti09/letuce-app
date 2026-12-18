@@ -1,5 +1,5 @@
 schema = 1
-crate_count = 27
+crate_count = 26
 composition_root = "lettuce-app"
 shell = "apps/tauri"
 shared_root = "lettuce-types"
@@ -28,7 +28,6 @@ ai_runtime = [
   "lettuce-models",
   "lettuce-inference",
   "lettuce-providers",
-  "lettuce-local-llm",
   "lettuce-model-hub",
   "lettuce-embeddings",
   "lettuce-image-generation",

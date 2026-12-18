@@ -20,7 +20,6 @@ blake3.workspace = true
 lettuce-conversations.workspace = true
 lettuce-image-generation.workspace = true
 lettuce-inference.workspace = true
-lettuce-local-llm.workspace = true
 lettuce-models.workspace = true
 lettuce-network.workspace = true
 lettuce-settings.workspace = true

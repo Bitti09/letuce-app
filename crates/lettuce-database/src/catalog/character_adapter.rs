@@ -4806,9 +4806,9 @@ mod smoke_tests {
         let provider = AudioProvider {
             id: lettuce_types::AudioProviderId::new(),
             secret_owner_id: lettuce_settings::SecretOwnerId::new(),
-            label: "Local narrator".into(),
-            api_key_ref: None,
-            config: AudioProviderConfig::Kokoro { variant: None },
+            label: "Remote narrator".into(),
+            api_key_ref: Some(lettuce_settings::SecretRef::new()),
+            config: AudioProviderConfig::Elevenlabs,
             revision: Revision::INITIAL,
             created_at: TimestampMillis::new(1),
             updated_at: TimestampMillis::new(1),
@@ -4819,9 +4819,9 @@ mod smoke_tests {
         let mut plan = companion_plan(CharacterId::new());
         let preference = lettuce_characters::VoicePreference::Provider {
             provider_id: provider.id,
-            voice_id: "af_heart".into(),
-            model_id: Some("kokoro".into()),
-            voice_name: Some("Heart".into()),
+            voice_id: "voice".into(),
+            model_id: Some("eleven_v3".into()),
+            voice_name: Some("Narrator".into()),
         };
         plan.character.defaults.voice = Some(preference.clone());
         let id = plan.character.id;

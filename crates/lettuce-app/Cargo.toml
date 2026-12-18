@@ -13,16 +13,6 @@ publish.workspace = true
 [lints]
 workspace = true
 
-[features]
-default = []
-asr-cuda = ["lettuce-speech/cuda"]
-asr-rocm = ["lettuce-speech/rocm"]
-asr-vulkan = ["lettuce-speech/vulkan"]
-asr-metal = ["lettuce-speech/metal"]
-llama-cuda = ["lettuce-local-llm/cuda"]
-llama-vulkan = ["lettuce-local-llm/vulkan"]
-llama-metal = ["lettuce-local-llm/metal"]
-
 [dependencies]
 async-trait.workspace = true
 bincode.workspace = true
@@ -46,7 +36,6 @@ lettuce-context.workspace = true
 lettuce-models.workspace = true
 lettuce-inference.workspace = true
 lettuce-providers.workspace = true
-lettuce-local-llm.workspace = true
 lettuce-model-hub.workspace = true
 lettuce-embeddings.workspace = true
 lettuce-image-generation.workspace = true

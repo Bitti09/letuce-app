@@ -186,11 +186,6 @@ impl TtsRuntime for RemoteTtsRuntime {
                     )
                     .await;
             }
-            AudioProviderConfig::Kokoro { .. } => {
-                return Err(TtsRuntimeError::Rejected {
-                    reason: "local kokoro provider cannot use the remote runtime",
-                });
-            }
         };
         runtime.synthesize(request, credential, cancellation).await
     }
@@ -253,7 +248,7 @@ mod tests {
     fn request(config: AudioProviderConfig) -> SynthesisRequest {
         let key_required = !matches!(
             &config,
-            AudioProviderConfig::FishSpeech { .. } | AudioProviderConfig::Kokoro { .. }
+            AudioProviderConfig::FishSpeech { .. }
         );
         SynthesisRequest {
             id: RequestId::new(),
@@ -278,7 +273,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn routes_each_remote_provider_and_rejects_kokoro() {
+    async fn routes_each_remote_provider() {
         let runtime = RemoteTtsRuntime::with_runtimes(
             Arc::new(Runtime("gemini")),
             Arc::new(Runtime("elevenlabs")),
@@ -352,15 +347,5 @@ mod tests {
             .await
             .expect("routed voice creation");
         assert_eq!(created.voice_id, "designed");
-        assert!(matches!(
-            runtime
-                .synthesize(
-                    &request(AudioProviderConfig::Kokoro { variant: None }),
-                    None,
-                    &CancellationToken::new(),
-                )
-                .await,
-            Err(TtsRuntimeError::Rejected { .. })
-        ));
     }
 }

@@ -27,9 +27,6 @@ pub enum AudioProviderConfiguration {
     GeminiAudio {
         provider_account_id: String,
     },
-    Kokoro {
-        variant: Option<String>,
-    },
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -97,7 +94,6 @@ pub enum AudioProviderType {
     OpenRouter,
     NanoGpt,
     GeminiAudio,
-    Kokoro,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

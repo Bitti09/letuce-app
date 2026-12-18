@@ -3,7 +3,7 @@
 
 use base64::Engine as _;
 use lettuce_image_generation::{
-    ImageInput, ProviderImageRequest, sd_runtime::payload::parse_size_dimensions,
+    ImageInput, ProviderImageRequest, parse_size_dimensions,
 };
 use lettuce_network::MultipartField;
 use serde_json::{Map, Value, json};
